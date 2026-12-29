@@ -18,9 +18,12 @@ const spans = [{ from: 39, until: 41, text: 'The door stood open' }];
 export function Example() {
   return (
     <div className="grid gap-2 text-sm">
-      <p>In the store room, the last two days</p>
+      <p>
+        In the store room, the last two days. The fan broke on the second day, and later the door
+        stood open.
+      </p>
       <Lines
-        label="Degrees in the store room, the last two days, with 24 as the limit. It was never too warm."
+        label="Degrees in the store room, the last two days: 14.8 now, 22 at the most and 24 is too warm, with a broken fan and an open door on the second day"
         className="h-28"
         lines={lines}
         max={26}

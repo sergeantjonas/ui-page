@@ -54,7 +54,7 @@ function groundsOf(element: Element | null): string[] | undefined {
   return grounds;
 }
 
-const FIELDS = 'input:not([type="radio"], [type="range"]), textarea, select';
+const FIELDS = 'input:not([type="radio"], .ui-moment), textarea, select';
 /** May be paler, or is not seen. The list of a select belongs to the browser. */
 const LEFT_OUT = ':disabled, [aria-disabled="true"], .ui-only-read, option, svg';
 

@@ -3,7 +3,7 @@ import { Lines, type Values } from '@vyoh/ui/lines';
 import { MomentSlider, Moments, useKeptMoment, useMoment } from '@vyoh/ui/moment';
 
 const hours = Array.from({ length: 24 }, (_, hour) => hour);
-const visitors = hours.map((hour) => Math.max(0, Math.round(20 * Math.sin((hour - 7) / 4))));
+const visitors = hours.map((hour) => Math.max(0, Math.round(20 * Math.sin((hour - 4) / 7))));
 const orders = visitors.map((count, hour) => Math.round(count / 3) + (count > 0 ? hour % 2 : 0));
 const lines = { visitors: [{ values: visitors }], orders: [{ values: orders }] } as const;
 
@@ -35,13 +35,13 @@ export function Example() {
         <p>
           Visitors: <Figure values={visitors} />
         </p>
-        <Lines label="Visitors of today, 20 at the most" lines={lines.visitors} max={20} />
+        <Lines label="Visitors of today: 8 now, 20 at the most" lines={lines.visitors} max={20} />
       </div>
       <div className="grid gap-1">
         <p>
           Orders: <Figure values={orders} />
         </p>
-        <Lines label="Orders of today, 8 at the most" lines={lines.orders} max={20} />
+        <Lines label="Orders of today: 4 now, 8 at the most" lines={lines.orders} max={20} />
       </div>
     </Moments>
   );

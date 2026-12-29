@@ -12,11 +12,13 @@ export const about: About = {
 
 const weeks = Array.from({ length: 30 }, (_, week) => 8 + ((week * 7) % 5));
 
+const deliveries = [{ values: weeks }] as const;
+
 export const States = () => (
-  <State name="A graph with days of its own, which has no part in it">
+  <State name="A graph with weeks of its own, which the moment passes by">
     <Moments count={24}>
-      <MomentSlider aria-label="Moment" say={String} />
-      <Lines apart label="Deliveries of 30 weeks" lines={[{ values: weeks }]} max={20} />
+      <MomentSlider aria-label="Moment" say={(hour) => (hour === null ? 'Now' : `${hour}:00`)} />
+      <Lines apart label="Deliveries of 30 weeks" lines={deliveries} max={20} />
     </Moments>
   </State>
 );
