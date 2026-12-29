@@ -1,0 +1,56 @@
+/* A printed page: a serif, hairlines, no corners and no movement. */
+@font-face {
+  font-family: "Newsreader";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/newsreader-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+  --background: light-dark(oklch(0.985 0.004 100), oklch(0.19 0.004 100));
+  --card: transparent;
+  --popover: light-dark(oklch(0.995 0.003 100), oklch(0.24 0.004 100));
+
+  --foreground: light-dark(oklch(0.18 0.005 100), oklch(0.94 0.006 100));
+  --muted-foreground: light-dark(oklch(0.44 0.008 100), oklch(0.74 0.008 100));
+
+  --border: light-dark(oklch(0.3 0.005 100), oklch(0.62 0.006 100));
+  --input: var(--foreground);
+
+  --primary: light-dark(oklch(0.42 0.13 20), oklch(0.8 0.09 20));
+  --primary-foreground: light-dark(oklch(0.985 0.004 100), oklch(0.2 0.03 20));
+  --ring: light-dark(oklch(0.45 0.13 250), oklch(0.78 0.1 250));
+
+  --destructive: light-dark(oklch(0.46 0.17 27), oklch(0.77 0.13 25));
+  --warning: light-dark(oklch(0.48 0.1 70), oklch(0.82 0.12 80));
+  --success: light-dark(oklch(0.44 0.1 150), oklch(0.8 0.12 150));
+
+  --font-sans: "Newsreader", Georgia, serif;
+  --radius: 0;
+
+  --weight-heading: 500;
+  --control: 2.375rem;
+  --text-control: 1.0625rem;
+  --shadow-overlay: none;
+  --duration: 0ms;
+}
+
+/* What the tokens cannot say. */
+.ui-bar {
+  background: color-mix(in oklab, var(--foreground) 18%, var(--background));
+}
+.ui-input[aria-invalid="true"] {
+  box-shadow: 0 1px 0 var(--destructive);
+}
+.ui-input:not([type="file"]) {
+  border-width: 0 0 1px;
+  padding-inline: 0;
+}
+.ui-button-outline {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.ui-dialog {
+  border-width: 3px 0 1px;
+}

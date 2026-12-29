@@ -1,4 +1,5 @@
 {
   "extends": "@vyoh/platform/tsconfig/web",
-  "include": ["src/web", "src/contract"]
+  "include": ["src/web", "src/contract"],
+  "exclude": ["src/web/build"]
 }

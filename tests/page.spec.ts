@@ -1,214 +1,274 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { checkLook } from '@vyoh/ui/test';
-import { helloSchema } from '../src/contract/hello.ts';
+import { classesOfPackage, looks, partsOfPackage } from './package.ts';
 
-const running = (page: Page) => page.getByRole('region', { name: 'What is running' });
+const lookSwitch = (page: Page) => page.getByRole('group', { name: 'Look', exact: true });
+/** The one in the bar, or on a phone the one below the first text. */
+const modeSwitch = (page: Page) =>
+  page.getByRole('group', { name: 'Light or dark', exact: true }).filter({ visible: true });
+const partOf = (page: Page, name: string) => page.locator(`section[id="${name}"]`);
+const exampleOf = (page: Page, name: string) =>
+  partOf(page, name).locator(`[data-part="${name}"]:not([inert])`);
 
-/** Counts the requests for a page, so a reload that is still loading counts too. */
-function countReloads(page: Page): () => number {
-  let count = 0;
-  page.on('request', (request) => {
-    if (request.isNavigationRequest()) count += 1;
-  });
-  return () => count;
+const titleOf = (look: string) => look.charAt(0).toUpperCase() + look.slice(1);
+
+/** With the numbers, which come after the page. */
+async function openPage(page: Page, look?: string): Promise<void> {
+  await page.goto(look ? `/?look=${look}` : '/');
+  await expect(factOf(page, 'button', 'Text')).toBeVisible();
 }
 
-/**
- * Makes the page throw while React draws it, until `mended` is set. No answer of the
- * server does that, because one that breaks the contract never gets there.
- */
-async function breakPage(page: Page): Promise<void> {
+const factOf = (page: Page, part: string, fact: string) =>
+  partOf(page, part).locator('dl > div', { has: page.getByText(fact, { exact: true }) });
+
+/** What stands at the top of each part, such as `{ button: { Size: '0.18 kB', Text: '4.8' } }`. */
+const factsOf = (page: Page) =>
+  page.evaluate(() =>
+    Object.fromEntries(
+      [...document.querySelectorAll('section[id]')].map((part) => [
+        part.id,
+        Object.fromEntries(
+          [...part.querySelectorAll('dl > div')].map((fact) => [
+            fact.querySelector('dt')?.textContent,
+            fact.querySelector('dd')?.textContent,
+          ]),
+        ),
+      ]),
+    ),
+  );
+
+async function expectNoErrors(page: Page): Promise<void> {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id, nodes }) => ({ id, at: nodes.map(({ html }) => html) }))).toEqual(
+    [],
+  );
+}
+
+const tooWide = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+/** Opens every row, gives the form its errors, and shows a message that stays. */
+async function openAll(page: Page): Promise<void> {
+  await page.locator('details').evaluateAll((rows) => {
+    for (const row of rows) if (row instanceof HTMLDetailsElement) row.open = true;
+  });
+  await exampleOf(page, 'form').getByRole('button').click();
+  await expect(page.getByText('Fill in a name.').first()).toBeVisible();
+  await exampleOf(page, 'message').getByRole('button', { name: 'Remove' }).click();
+  await expect(page.locator('.ui-message:not([data-copy] *)')).toBeVisible();
+}
+
+/** What a part shows above the page, one at a time. */
+const LAYERS: { part: string; open: (part: Locator) => Promise<void>; layer: string }[] = [
+  { part: 'popover', open: (part) => part.getByRole('button').click(), layer: '.ui-popover' },
+  { part: 'tooltip', open: (part) => part.getByRole('button').focus(), layer: '.ui-tooltip' },
+  { part: 'dialog', open: (part) => part.getByRole('button').first().click(), layer: '.ui-dialog' },
+];
+
+test('shows every part of the package', async ({ page }) => {
+  await openPage(page);
+
+  const shown = await page.locator('section[id]').evaluateAll((all) => all.map((part) => part.id));
+  expect(shown.toSorted()).toEqual(partsOfPackage.toSorted());
+  for (const part of partsOfPackage) {
+    await expect(exampleOf(page, part), part).toBeVisible();
+    expect(await exampleOf(page, part).locator('*').count(), part).toBeGreaterThan(0);
+  }
+});
+
+test('has every class of the package on a real part', async ({ page }) => {
+  await openPage(page);
+  const seen = new Set<string>();
+  const look = async () => {
+    const found = await page.evaluate(
+      (names) =>
+        names.filter((name) =>
+          [...document.querySelectorAll(name)].some((one) => !one.closest('[data-copy]')),
+        ),
+      classesOfPackage,
+    );
+    for (const name of found) seen.add(name);
+  };
+
+  await look();
+  await openAll(page);
+  await look();
+  await exampleOf(page, 'dialog').getByRole('button').first().click();
+  await look();
+
+  expect(classesOfPackage.length).toBeGreaterThan(10);
+  expect(classesOfPackage.filter((name) => !seen.has(name))).toEqual([]);
+});
+
+test('offers every look', async ({ page }) => {
+  await openPage(page);
+
+  const names = await lookSwitch(page).getByRole('radio').count();
+  expect(names).toBe(looks.length);
+  for (const look of looks) {
+    await expect(lookSwitch(page).getByRole('radio', { name: titleOf(look) })).toBeAttached();
+  }
+});
+
+for (const look of looks) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(`${look}, ${colorScheme}`, () => {
+      // Colours that fade in are paler, and axe would measure those.
+      test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } });
+
+      test('can be read, also with everything open', async ({ page }) => {
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await openPage(page, look);
+        await expect(lookSwitch(page).getByRole('radio', { name: titleOf(look) })).toBeChecked();
+
+        for (const [part, { Text, Edge }] of Object.entries(await factsOf(page))) {
+          expect(Number(Text), `the text of ${part}`).toBeGreaterThanOrEqual(4.5);
+          if (Edge) expect(Number(Edge), `the edge of ${part}`).toBeGreaterThanOrEqual(3);
+        }
+        expect(await checkLook(page)).toEqual([]);
+        await expectNoErrors(page);
+        await openAll(page);
+        await expectNoErrors(page);
+        for (const { part, open, layer } of LAYERS) {
+          await open(exampleOf(page, part));
+          await expect(page.locator(layer).filter({ visible: true }).first()).toBeVisible();
+          await expectNoErrors(page);
+          await page.keyboard.press('Escape');
+        }
+        expect(errors).toEqual([]);
+      });
+
+      test('fits the window, also a narrow one', async ({ page }) => {
+        await openPage(page, look);
+        await openAll(page);
+        expect(await tooWide(page)).toBe(0);
+
+        await page.setViewportSize({ width: 320, height: 640 });
+        expect(await tooWide(page)).toBe(0);
+      });
+    });
+  }
+}
+
+test('gives the same numbers after a switch as on a fresh page', async ({ page }) => {
+  const fresh: Record<string, unknown> = {};
+  for (const look of looks) {
+    await openPage(page, look);
+    fresh[look] = await factsOf(page);
+  }
+  expect(fresh.loud).not.toEqual(fresh.neutral);
+
+  for (const look of looks) {
+    await lookSwitch(page)
+      .getByRole('radio', { name: titleOf(look) })
+      .check();
+    await expect.poll(() => factsOf(page)).toEqual(fresh[look]);
+  }
+});
+
+test('puts the look in the address, and takes it from there', async ({ page }) => {
+  await openPage(page);
+  await expect(lookSwitch(page).getByRole('radio', { name: 'Platform' })).toBeChecked();
+
+  await lookSwitch(page).getByRole('radio', { name: 'Newspaper' }).check();
+  await expect(page).toHaveURL(/\?look=newspaper$/);
+  await expect(page.locator('html')).toHaveCSS('font-family', /Newsreader/);
+
+  await page.reload();
+  await expect(lookSwitch(page).getByRole('radio', { name: 'Newspaper' })).toBeChecked();
+  await expect(page.locator('html')).toHaveCSS('font-family', /Newsreader/);
+
+  await page.goto('/?look=nothing');
+  await expect(lookSwitch(page).getByRole('radio', { name: 'Platform' })).toBeChecked();
+});
+
+test('loads only the fonts of the look that shows', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(request.url());
+  });
+  await openPage(page, 'neutral');
+  expect(fonts).toEqual([]);
+
+  await lookSwitch(page).getByRole('radio', { name: 'Loud' }).check();
+  await expect.poll(() => fonts.length).toBe(1);
+  expect(fonts[0]).toContain('bricolage');
+});
+
+test('holds a look with one mode in it, and gives the choice back', async ({ page, context }) => {
+  // None of the looks has one mode yet, so this makes one.
+  await page.route('/?look=neutral', async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const only = ':root { --only-mode: dark; --only-mode-because: "It is a cinema."; ';
+    const start = html.indexOf(':root {', html.indexOf('data-look="neutral"'));
+    const body = html.slice(0, start) + only + html.slice(start + ':root {'.length);
+    await route.fulfill({ response, body });
+  });
+  const cookie = async () => (await context.cookies()).find(({ name }) => name === 'vyoh-mode');
+
+  await openPage(page, 'platform');
+  await modeSwitch(page).getByRole('radio', { name: 'Light' }).check();
+  await openPage(page, 'neutral');
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+  await expect(page.getByText('Neutral is only dark. It is a cinema.')).toHaveCount(2);
+  await expect(modeSwitch(page)).toHaveCount(0);
+  expect(await checkLook(page)).toEqual([]);
+
+  await lookSwitch(page).getByRole('radio', { name: 'Loud' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-mode', 'light');
+  expect((await cookie())?.value).toBe('light');
+  const inLight = await factsOf(page);
+  await modeSwitch(page).first().getByRole('radio', { name: 'Dark' }).check();
+  await expect.poll(() => factsOf(page)).not.toEqual(inLight);
+});
+
+test('shows the code of a part, and HTML without the names that React makes', async ({ page }) => {
+  await openPage(page);
+  const field = partOf(page, 'field');
+  await field.locator('summary').click();
+
+  await expect(field.getByRole('group', { name: 'Field in React' })).toContainText(
+    "import { Field, TextArea } from '@vyoh/ui/field';",
+  );
+  const html = field.getByRole('group', { name: 'Field as HTML' });
+  await expect(html).toContainText('<label class="ui-field-label" for="id-1">');
+  await expect(html).not.toContainText('_r_');
+});
+
+test('leads to a part from the list', async ({ page, isMobile }) => {
+  await openPage(page);
+  const list = page.getByRole('navigation', { name: 'Parts' });
+  if (isMobile) await list.getByText(`All ${partsOfPackage.length} parts`).click();
+  await list.getByRole('link', { name: 'Table' }).filter({ visible: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Table', exact: true })).toBeInViewport();
+  if (isMobile) await expect(list.getByRole('link', { name: 'Table' })).toBeHidden();
+});
+
+test('says so on an address that leads nowhere', async ({ page }) => {
+  await page.goto('/nothing-here');
+
+  await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
+  await expectNoErrors(page);
+});
+
+test('says so when the page itself breaks, and tells the server', async ({ page }) => {
   await page.addInitScript(() => {
-    const { formatToParts } = Intl.DateTimeFormat.prototype;
-    Intl.DateTimeFormat.prototype.formatToParts = function (date) {
-      if ('mended' in window) return formatToParts.call(this, date);
+    Intl.DateTimeFormat.prototype.formatToParts = () => {
+      throw new Error('broken on purpose');
+    };
+    // Something that the page needs while React draws it.
+    Array.prototype.toSorted = () => {
       throw new Error('broken on purpose');
     };
   });
-}
-
-const states = [
-  {
-    name: 'with the data',
-    open: async (page: Page) => {
-      await page.goto('/');
-      await expect(running(page).getByText('Answering')).toBeVisible();
-    },
-  },
-  {
-    name: 'with the error',
-    open: async (page: Page) => {
-      await page.route('**/api/hello', (route) => route.fulfill({ status: 500 }));
-      await page.goto('/');
-      await expect(page.getByRole('alert')).toBeVisible();
-    },
-  },
-  {
-    name: 'when the page itself breaks',
-    open: async (page: Page) => {
-      await breakPage(page);
-      await page.goto('/');
-      await expect(page.getByRole('heading', { name: 'does not work' })).toBeVisible();
-    },
-  },
-  {
-    name: 'on an address that leads nowhere',
-    open: async (page: Page) => {
-      await page.goto('/nothing-here');
-      await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
-    },
-  },
-];
-
-test('shows what the API answers', async ({ page, request }) => {
-  const hello = helloSchema.parse(await (await request.get('/api/hello')).json());
-
+  const told = page.waitForRequest('**/api/page-errors');
   await page.goto('/');
 
-  await expect(running(page).getByText(hello.name, { exact: true })).toBeVisible();
-  await expect(running(page).getByText(hello.commit.slice(0, 12))).toBeVisible();
-  await expect(running(page).locator('time')).toHaveAttribute('datetime', hello.startedAt);
+  await expect(page.getByRole('heading', { name: 'This page does not work' })).toBeVisible();
+  await told;
+  await expectNoErrors(page);
 });
-
-test.describe('in Tokyo', () => {
-  test.use({ timezoneId: 'Asia/Tokyo' });
-
-  test('shows the time as it is there', async ({ page }) => {
-    const startedAt = '2026-09-03T17:56:00Z';
-    await page.route('**/api/hello', async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({ response, json: { ...(await response.json()), startedAt } });
-    });
-    await page.goto('/');
-    await expect(running(page).locator('time')).toHaveText('4 Sept 2026, 02:56');
-  });
-});
-
-test('shows an error when the API fails, and the data after a retry', async ({ page }) => {
-  let failing = true;
-  await page.route('**/api/hello', (route) =>
-    failing ? route.fulfill({ status: 500 }) : route.continue(),
-  );
-
-  await page.goto('/');
-  await expect(page.getByRole('alert')).toContainText('The server did not answer');
-
-  failing = false;
-  await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(running(page).getByText('Answering')).toBeVisible();
-  await expect(page.getByRole('alert')).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'What is running' })).toBeFocused();
-});
-
-test('keeps the data when checking again fails', async ({ page }) => {
-  let failing = false;
-  await page.route('**/api/hello', (route) =>
-    failing ? route.fulfill({ status: 500 }) : route.continue(),
-  );
-  await page.goto('/');
-  await expect(running(page).getByText('Answering')).toBeVisible();
-
-  failing = true;
-  const again = page.getByRole('button', { name: 'Check again' });
-  // By keyboard: Safari does not move focus to a button that is clicked.
-  await again.focus();
-  await again.press('Enter');
-
-  await expect(page.getByRole('alert')).toContainText('did not answer this time');
-  await expect(running(page).locator('time')).toBeVisible();
-  await expect(again).toBeFocused();
-});
-
-test('tells when the answer breaks the contract, and asks once', async ({ page }) => {
-  let broken = false;
-  let asked = 0;
-  await page.route('**/api/hello', (route) => {
-    if (!broken) return route.continue();
-    asked += 1;
-    return route.fulfill({ json: { unexpected: true } });
-  });
-  const logged = page.waitForEvent('console', (message) => message.text().includes('contract'));
-  const reported = page.waitForRequest('**/api/page-errors');
-  // Not on the first load: a request that fails before React renders is asked
-  // again when the page appears, which would count as a second one.
-  await page.goto('/');
-  await expect(running(page).getByText('Answering')).toBeVisible();
-
-  broken = true;
-  await page.getByRole('button', { name: 'Check again' }).click();
-
-  await expect(page.getByRole('alert')).toBeVisible();
-  await logged;
-  await reported;
-  expect(asked).toBe(1);
-});
-
-test('tells when the page itself breaks, and shows it after a retry', async ({ page }) => {
-  await breakPage(page);
-  const reported = page.waitForRequest('**/api/page-errors');
-  await page.goto('/');
-  await expect(page.getByRole('alert')).toContainText('Something went wrong');
-  await reported;
-
-  await page.evaluate(() => Object.assign(window, { mended: true }));
-  await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(running(page).getByText('Answering')).toBeVisible();
-});
-
-test('asks for a page once the mouse is on its link, and not again after the click', async ({
-  page,
-}) => {
-  let asked = 0;
-  page.on('requestfinished', (request) => {
-    if (request.url().endsWith('/api/hello')) asked += 1;
-  });
-  await page.goto('/nothing-here');
-  const link = page.getByRole('link', { name: 'Back to the start' });
-  await link.hover();
-  await expect.poll(() => asked).toBe(1);
-
-  await link.click();
-  await expect(running(page).getByText('Answering')).toBeVisible();
-  await page.waitForTimeout(200);
-  expect(asked).toBe(1);
-});
-
-test('reloads once when a file from before a deploy is gone', async ({ page }) => {
-  await page.goto('/');
-  const missing = () => window.dispatchEvent(new Event('vite:preloadError'));
-
-  await Promise.all([page.waitForEvent('load'), page.evaluate(missing)]);
-  await expect(running(page).getByText('Answering')).toBeVisible();
-
-  const reloads = countReloads(page);
-  await page.evaluate(missing);
-  await page.waitForTimeout(500);
-  expect(reloads()).toBe(0);
-});
-
-test('has a look that everyone can read', async ({ page }) => {
-  await page.goto('/');
-  expect(await checkLook(page)).toEqual([]);
-});
-
-for (const state of states) {
-  for (const colorScheme of ['light', 'dark'] as const) {
-    test(`has no accessibility errors ${state.name}, ${colorScheme}`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme });
-      await state.open(page);
-
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations).toEqual([]);
-    });
-  }
-
-  test(`does not scroll sideways ${state.name}`, async ({ page }) => {
-    await state.open(page);
-
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-}

@@ -2,12 +2,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { ui } from '@vyoh/ui/vite';
 import { defineConfig } from 'vite';
+import { facts } from './src/web/build/facts.ts';
 
 // `pnpm dev` picks a free port for the server, so two projects can run at once.
 const server = `http://127.0.0.1:${process.env.PORT || 3000}`;
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), ui()],
+  plugins: [react(), tailwindcss(), ui(), facts()],
   build: {
     outDir: 'dist/web',
     emptyOutDir: true,

@@ -16,50 +16,36 @@ What is unusual here. The README has the commands and the layout.
   address, and takes the next port when another project runs.
 - **The API lives under `/api`,** in every project. What is missing there gets a
   404 as JSON. Any other address gets the page, unless it looks like a file.
-- **Every route has a schema for its answer,** in `src/contract`. A field that
-  the schema does not have is left out of the answer without a word. Put routes
-  in a plugin, as in `src/server/hello.ts`: the server refuses one that is added
-  to the app directly.
 - **`contract.json` is written by `pnpm platform contract`,** and holds only the
   routes that say who uses them. Commit it with the change. A change that breaks
   a user fails `pnpm verify`. The README of `@vyoh/platform` says how to rename
   or remove something.
-- **`src/contract/others` is written by a command too,** from the contract of
-  another project: `pnpm platform contract take <account>/<repo>`. Take it over
-  again when `pnpm verify` says that the other project changed.
-- **`src/contract` uses `zod/mini`,** because the page loads it too.
-- **The page reads with `useQuery(from('/api/…', schema))`,** from `@vyoh/server/query`,
-  and changes something with `ask()` from `@vyoh/server/page` in a mutation. Never use
-  `fetch`, and write no key by hand. Both check the answer against the contract, and
-  their errors say whether asking again can help.
-- **A mutation names what it makes old:** `meta: { changes: ['/api/books'] }`. That is the
-  address and all below it. An answer is otherwise good for a minute.
-- **A list answers with `items` and `next`,** also when it is short. The page reads it
-  with `useInfiniteQuery(pagesOf('/api/…', schema))`.
+- **There is no API here,** only `/health` and the reporter of errors. `src/contract` is
+  empty, and stays because the image is built with it.
+- **A new part of `@vyoh/ui` stops the build** until it has two files:
+  `src/web/parts/<name>.tsx` with an `Example`, which the page also shows as code, and
+  `src/web/about/<name>.tsx` with its group, its sentence and its states. Put nothing in
+  the first that someone would not copy.
+- **A test fails** when a component of a part is in no example, and when a class of
+  `ui.css` is on no real part. A copy that is written by hand is marked with `isCopy`, and
+  does not count.
+- **A look is a file,** in the package or in `src/web/looks/`, and the page finds it by
+  itself. `src/web/build/facts.ts` puts each in the page as it is, turned off. Do not
+  import one in `styles.css`: its values would win from every other look. The reasons for
+  the two looks here are in `docs/look.md`.
+- **The page writes no colour, font or corner of its own.** Take classes such as `bg-card`
+  and `text-muted-foreground`, or the page does not follow the look.
+- **Sizes and contrast are never typed.** The build weighs the parts, and
+  `src/web/contrast.ts` measures in the browser of the visitor. A part with words on a
+  picture says "not measured", and the test fails on it.
+- **What a part of `@vyoh/ui` lacks** is a change in `github.com/sergeantjonas/platform`,
+  and no repair here.
+- **`public/preview.png` is made by hand,** for whoever shares a link. Make it again when
+  the top of the page changes: 1200 by 630 px.
 - **Dates come from `@vyoh/server/dates`,** and not from `Intl`, which writes others in
   Safari. A moment has a zone (`z.iso.datetime()`), and a day has none (`z.iso.date()`).
-- **A `GET` never changes anything.** The server refuses a change from a page of another
-  site, and a link on any site can send a `GET`.
-- **Refuse a request with `Refusal`** from `@vyoh/server`. Its text and its list are for
-  the visitor. `ask()` gives both to the page, so a form can show each message beside
-  its field.
-- **A form is `useForm(schema, …)` from `@vyoh/ui/form`,** with the schema of the contract
-  and the `mutateAsync` of a mutation. Before someone leaves with something that is not
-  sent, the page asks. The README of `@vyoh/ui` has the code, under "A form".
 - **Errors in the page end in the log of the server,** as `an error in the page`. An
   error that your own code catches is only there when it calls `report()`.
-- **The look is `src/web/look.css`, for the reasons in `docs/look.md`.** When the
-  answers there are still empty, ask the owner for them before the first screen.
-  Colours, fonts and corners come from the look, with classes such as `bg-card` and
-  `text-muted-foreground`: write none of your own in a component. Each colour has
-  both of its values in `light-dark()`.
-- **Buttons, fields, dialogs, rows that open and the switch for light and dark come from
-  `@vyoh/ui`.** Its README has the list. For another look, set a
-  token in `look.css` first, and otherwise write a rule on the class of the part in
-  `styles.css`. Make a part of your own only when neither is enough. A component that
-  is copied from shadcn takes on the look by itself.
-- **`checkLook` in `tests/page.spec.ts` measures whether the look can be read.**
-  `pnpm verify` refuses a project whose tests do not call it.
 - **Only `dependencies` reach the image.** What the server imports goes there.
   What the page imports goes in `devDependencies`, because Vite bundles it.
 - **`.github/workflows/pipeline.yml` is the same in every project.** The

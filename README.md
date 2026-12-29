@@ -1,8 +1,12 @@
 # ui-page
 
-The shared parts of vyoh.gg, in every look.
+The public page of `@vyoh/ui`, at [ui.vyoh.gg](https://ui.vyoh.gg). It shows every shared
+part of the projects on `vyoh.gg` in every look, light and dark, with its states, its size,
+its contrast and its code. The package itself is in
+[`platform`](https://github.com/sergeantjonas/platform/tree/main/packages/ui).
 
-For own use, without support. It has no licence.
+For own use, without support. It has no licence. The fonts in `src/web/looks/fonts` have
+licences of their own, which are beside them.
 
 ## Working on it
 
@@ -60,18 +64,16 @@ how to release the hold.
 
 ## Where things are
 
-| Path             | What                                                         |
-| ---------------- | ------------------------------------------------------------ |
-| `platform.jsonc` | name, address and audience of the project                    |
-| `contract.json`  | what other projects may use, written by a command            |
-| `src/contract/`  | the shape of what the API answers, shared by server and page |
-| `src/server/`    | the API                                                      |
-| `src/web/`       | the page, with its look in `look.css`                        |
-| `docs/look.md`   | what the look is for, to fill in before the first screen     |
-| `tests/`         | API tests (`*.test.ts`), page and image tests (`*.spec.ts`)  |
-| `.github/`       | the pipeline, the same in every project                      |
-
-The server is `@vyoh/server`: it answers `/health` with the commit and the
-deploy number, and serves the built page. The checks, the image and the deploy
-are `@vyoh/platform`. The button, and what else projects share of how they look, is
-`@vyoh/ui`.
+| Path                  | What                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `platform.jsonc`      | name, address and audience of the project                                                   |
+| `contract.json`       | what other projects may use, written by a command                                           |
+| `src/server/`         | the server, without an API of its own                                                       |
+| `src/web/parts/`      | an example of each part, which the page also shows as code                                  |
+| `src/web/about/`      | what the page says about each part, and its states                                          |
+| `src/web/looks/`      | the two looks that are made for this page                                                   |
+| `src/web/build/`      | reads the parts, looks and sizes from the installed package                                 |
+| `src/web/contrast.ts` | measures the contrast of what the browser shows                                             |
+| `docs/look.md`        | what the two looks are for                                                                  |
+| `tests/`              | tests of the server and the examples (`*.test.ts`), of the page and the image (`*.spec.ts`) |
+| `.github/`            | the pipeline, the same in every project                                                     |
