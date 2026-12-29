@@ -1,0 +1,19 @@
+{
+  "form": 1,
+  "id": "shared-parts",
+  "name": "The shared parts",
+  "sentence": "One set of parts for all my apps, that takes on any look.",
+  "runsOn": "first",
+  "code": "https://github.com/sergeantjonas/platform/tree/main/packages/ui",
+  "room": {
+    "order": 3,
+    "ground": "#ffe354",
+    "text": "#141414",
+    "open": "https://ui.vyoh.gg",
+    "note": null,
+    "pictures": {
+      "laptop": "The page of the parts in a loud look: yellow, with thick letters and round corners around a table of orders.",
+      "phone": "The same page on a phone, in the look of a newspaper: white, with thin lines and letters of a book."
+    }
+  }
+}

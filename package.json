@@ -20,6 +20,7 @@
     "build": "vite build && platform compress dist/web",
     "start": "node src/server/main.ts",
     "format": "biome check --write",
+    "pictures": "vite build && node scripts/pictures.ts",
     "verify": "platform verify",
     "push": "platform push",
     "deploy": "platform deploy"
