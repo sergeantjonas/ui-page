@@ -18,6 +18,7 @@ pnpm dev                # the page on http://localhost:5173, the API behind it
 pnpm verify             # the checks a change has to pass
 pnpm format             # fixes formatting and what the linter can fix
 pnpm platform contract  # writes contract.json, after a change to a route that others use
+pnpm pictures           # takes the pictures in portfolio/ again
 ```
 
 `pnpm dev` gives the server a free port, so two projects can run at once. The page
@@ -37,7 +38,8 @@ such as `pnpm verify api`. The checks are:
 7. `page`: page tests against that image, at phone size in WebKit and at desktop
    size in Chromium
 
-The last one fetches both browsers the first time, about 170 MB.
+The last one fetches both browsers the first time, about 170 MB. `pnpm pictures` needs
+Chromium too, and makes `dist/web` again.
 
 In a project that uses the contract of another one, `copies` comes after
 `contract`: the other project still does what the copy says. The README of
@@ -75,5 +77,7 @@ how to release the hold.
 | `src/web/build/`      | reads the parts, looks and sizes from the installed package                                 |
 | `src/web/contrast.ts` | measures the contrast of what the browser shows                                             |
 | `docs/look.md`        | what the two looks are for                                                                  |
+| `portfolio/`          | what the site with all my apps shows of the shared parts                                    |
+| `scripts/`            | takes the pictures for it, from the built page                                              |
 | `tests/`              | tests of the server and the examples (`*.test.ts`), of the page and the image (`*.spec.ts`) |
 | `.github/`            | the pipeline, the same in every project                                                     |
