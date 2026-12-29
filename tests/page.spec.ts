@@ -95,6 +95,12 @@ test('goes back to now in the example of the moment, and keeps the focus', async
   await expect(back).toBeDisabled();
   await expect(slider).toBeFocused();
   await expect(slider).toHaveAttribute('aria-valuetext', 'Now');
+
+  // After a click the arrow keys stay with the page.
+  await example.locator('.ui-lines').first().click();
+  await back.click();
+  await expect(back).toBeDisabled();
+  await expect(slider).not.toBeFocused();
 });
 
 test('shows every part of the package', async ({ page }) => {
