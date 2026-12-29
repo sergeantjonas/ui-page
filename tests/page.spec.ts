@@ -38,7 +38,7 @@ const factsOf = (page: Page) =>
     ),
   );
 
-const FIELDS = 'input:not([type="radio"]), textarea, select';
+const FIELDS = 'input:not([type="radio"], .ui-moment), textarea, select';
 
 async function expectNoErrors(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
