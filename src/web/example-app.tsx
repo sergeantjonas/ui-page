@@ -51,7 +51,7 @@ export function ExampleApp() {
         </h2>
         <p className="text-sm text-muted-foreground">An example: a tea shop that does not exist</p>
       </header>
-      <Table label="Orders" className="relative">
+      <Table label="Orders">
         <thead>
           <tr>
             <SortHeading by="name" sort={sort} link={link}>

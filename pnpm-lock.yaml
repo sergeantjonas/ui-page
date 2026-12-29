@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@vyoh/server':
-        specifier: 0.10.0
-        version: 0.10.0(fastify@5.12.10)
+        specifier: 0.11.0
+        version: 0.11.0(fastify@5.12.10)
       fastify:
         specifier: 5.12.10
         version: 5.12.10
@@ -220,11 +220,11 @@ importers:
         specifier: 6.4.0
         version: 6.4.0(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@vyoh/platform':
-        specifier: 0.10.0
-        version: 0.10.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.10.0(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
+        specifier: 0.11.0
+        version: 0.11.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.11.0(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))
       '@vyoh/ui':
-        specifier: 0.10.0
-        version: 0.10.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 0.11.0
+        version: 0.11.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       node:
         specifier: runtime:26.15.1
         version: runtime:26.15.1
@@ -809,19 +809,19 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  '@vyoh/platform@0.10.0':
-    resolution: {integrity: sha512-5JzI6Jy2R/SapbZolvQgxEZxCA6NdiXBaL/4Kk7nVaSON4E02vapuEndlHDes8wTminlYQtv9xkemkyLL+zB6A==}
+  '@vyoh/platform@0.11.0':
+    resolution: {integrity: sha512-oLp/24R84z/hfojuVpWYVAMHAvbYjlnSiy4zehAoft4u7+YFNeL4aDu0mZOKrTBEIWc4+y5zB6tDaqVkDEJxvQ==}
     hasBin: true
     peerDependencies:
       '@biomejs/biome': ^2.6.12
       '@playwright/test': ^1.66.1
-      '@vyoh/server': 0.10.0
+      '@vyoh/server': 0.11.0
       typescript: ^7.1.2
       vite: ^8.4.5
       vitest: ^5.1.2
 
-  '@vyoh/server@0.10.0':
-    resolution: {integrity: sha512-ndbpecpTEsDbuE8eGlgcrMSc6a+3kI1JfEsV/lhJId9kFnT2QoD587LhBeArKxZYVMAwbhb95kbsilseZySrfg==}
+  '@vyoh/server@0.11.0':
+    resolution: {integrity: sha512-4lDO1AOXx+T0gY7JA4mOxTz/p9MPa97PiPT2ulPZimq4bZgqnRT7owjj2dNwU8+8Rf/9cM4hu5QqNq6/KuAuvw==}
     peerDependencies:
       '@tanstack/react-query': ^5.108.9
       drizzle-orm: 1.0.0-rc.6
@@ -835,8 +835,8 @@ packages:
       pg:
         optional: true
 
-  '@vyoh/ui@0.10.0':
-    resolution: {integrity: sha512-ubTWlX1rhNRVeu/m5PKUiAiz9D1MkcPbYWt77Lsn7aHGizg60voPgxQIyKsyLDU3ud9zWyiTfpnmk255xPHvXw==}
+  '@vyoh/ui@0.11.0':
+    resolution: {integrity: sha512-7SB13vEpulYw0ymfz/Cvj29rU7dBfmCT7zqHg0ZXST6HCvlkS2XKcSRB5brq++D9uZvtBmlV138sjhm8WNR3mA==}
     peerDependencies:
       '@playwright/test': ^1.66.1
       react: ^19.3.1
@@ -1941,13 +1941,13 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  '@vyoh/platform@0.10.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.10.0(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@vyoh/platform@0.11.0(@biomejs/biome@2.6.12)(@playwright/test@1.66.1)(@vyoh/server@0.11.0(fastify@5.12.10))(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@biomejs/biome': 2.6.12
       '@fastify/swagger': 9.10.0
       '@oasdiff/oasdiff': 1.46.0
       '@playwright/test': 1.66.1
-      '@vyoh/server': 0.10.0(fastify@5.12.10)
+      '@vyoh/server': 0.11.0(fastify@5.12.10)
       json-schema-to-typescript: 17.0.2
       jsonc-parser: 3.3.1
       typescript: 7.1.2
@@ -1957,14 +1957,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vyoh/server@0.10.0(fastify@5.12.10)':
+  '@vyoh/server@0.11.0(fastify@5.12.10)':
     dependencies:
       '@fastify/static': 11.0.0
       '@standard-schema/spec': 1.1.0
       fastify: 5.12.10
       fastify-plugin: 6.0.1
 
-  '@vyoh/ui@0.10.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vyoh/ui@0.11.0(@playwright/test@1.66.1)(react@19.3.1)(tailwindcss@4.3.5)(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@standard-schema/spec': 1.1.0
     optionalDependencies:

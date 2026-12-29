@@ -6,7 +6,7 @@ export const PartName = createContext('');
 
 type StateProps = {
   name: string;
-  /** Written by hand, because the part itself only shows it above the page. */
+  /** Its HTML stands for the part, whose example shows it only later. Most are written by hand. */
   isCopy?: boolean;
   children: ReactNode;
 };
