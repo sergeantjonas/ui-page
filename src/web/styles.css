@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@vyoh/ui/tailwind.css";
+@import "./look.css";
+
+@layer base {
+  body {
+    -webkit-font-smoothing: antialiased;
+  }
+}

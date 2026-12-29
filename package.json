@@ -1,0 +1,52 @@
+{
+  "name": "ui-page",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The shared parts of vyoh.gg, in every look.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.15.1",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "platform dev",
+    "dev:server": "node --watch src/server/main.ts",
+    "dev:web": "vite",
+    "build": "vite build && platform compress dist/web",
+    "start": "node src/server/main.ts",
+    "format": "biome check --write",
+    "verify": "platform verify",
+    "push": "platform push",
+    "deploy": "platform deploy"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/react-query": "5.108.9",
+    "@tanstack/react-router": "1.172.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "@vyoh/platform": "0.10.0",
+    "@vyoh/ui": "0.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@vyoh/server": "0.10.0",
+    "fastify": "5.12.10",
+    "zod": "4.6.7"
+  }
+}

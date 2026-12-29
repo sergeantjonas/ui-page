@@ -1,0 +1,6 @@
+{
+  "$schema": "./node_modules/@vyoh/platform/project.schema.json",
+  "name": "ui-page", // a-z, 0-9 and dashes; folder, image and container
+  "address": "ui.vyoh.gg",
+  "audience": "users" // "users", or "me" for a personal tool
+}
