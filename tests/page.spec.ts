@@ -202,11 +202,28 @@ test('goes back to the look that the address names', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-look', 'loud');
 });
 
-test('opens at the part that a link names', async ({ page }) => {
-  await page.goto('/?look=newspaper#table');
+for (const look of looks) {
+  test(`opens at the part that a link names, below the bar, in ${look}`, async ({ page }) => {
+    // Comes late, and is then as large as before or not.
+    await page.route('**/*.woff2', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await route.continue();
+    });
+    await page.goto(`/?look=${look}#table`);
+    await expect(factOf(page, 'button', 'Text')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
 
-  await expect(page.getByRole('heading', { name: 'Table', exact: true })).toBeInViewport();
-});
+    const bar = page.locator('div.sticky');
+    const heading = page.getByRole('heading', { name: 'Table', exact: true });
+    await expect(heading).toBeInViewport();
+    await expect
+      .poll(async () => {
+        const [above, below] = await Promise.all([bar.boundingBox(), heading.boundingBox()]);
+        return above && below && below.y >= above.y + above.height;
+      })
+      .toBe(true);
+  });
+}
 
 test('brings back only the order that is undone', async ({ page }) => {
   await openPage(page);

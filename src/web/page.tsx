@@ -23,10 +23,27 @@ function useContrast(look: Look, mode: string): Record<string, Contrast> {
   return contrast;
 }
 
-/** The browser looks for the part in the address before React has drawn it. */
+/**
+ * Goes to the part in the address, which the browser looks for before React has drawn it.
+ * The fonts and the numbers still move it after that, so this goes on until the visitor
+ * does something.
+ */
 function usePartOfAddress(): void {
   useEffect(() => {
-    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    const part = document.getElementById(location.hash.slice(1));
+    if (!part) return;
+    const moved = new ResizeObserver(() => part.scrollIntoView({ behavior: 'instant' }));
+    moved.observe(document.body);
+    const stop = new AbortController();
+    stop.signal.addEventListener('abort', () => moved.disconnect());
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+      addEventListener(event, () => stop.abort(), { signal: stop.signal, passive: true });
+    }
+    const later = setTimeout(() => stop.abort(), 5000);
+    return () => {
+      clearTimeout(later);
+      stop.abort();
+    };
   }, []);
 }
 
