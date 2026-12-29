@@ -14,7 +14,14 @@ const chosenMode = () => /(?:^|; )vyoh-mode=(light|dark)(?:;|$)/.exec(document.c
 export const titleOf = ({ name }: Look) => name.charAt(0).toUpperCase() + name.slice(1);
 
 /** Turns on another look, and puts it in the address so that a link shows the same. */
-export function putOn({ name }: Look): void {
+export function putOn(look: Look): void {
+  const address = new URL(location.href);
+  address.searchParams.set('look', look.name);
+  history.replaceState(history.state, '', address);
+  show(look);
+}
+
+function show({ name }: Look): void {
   const wasHeld = read('--only-mode') !== '';
   for (const file of document.querySelectorAll<HTMLStyleElement>('style[data-look]')) {
     file.media = file.dataset.look === name ? 'all' : 'not all';
@@ -27,12 +34,16 @@ export function putOn({ name }: Look): void {
   if (mode) root.dataset.mode = mode;
   else delete root.dataset.mode;
 
-  const address = new URL(location.href);
-  address.searchParams.set('look', name);
-  history.replaceState(history.state, '', address);
   dispatchEvent(new Event(LOOK));
   dispatchEvent(new Event(MODE));
 }
+
+// Back can lead to an address with another look, as after a link to a part.
+addEventListener('popstate', () => {
+  const asked = new URLSearchParams(location.search).get('look');
+  const look = looks.find(({ name }) => name === asked) ?? looks[0];
+  if (look && look.name !== root.dataset.look) show(look);
+});
 
 const system = matchMedia('(prefers-color-scheme: dark)');
 function subscribe(changed: () => void): () => void {
@@ -55,6 +66,9 @@ export function useLook(): { look: Look; mode: string; onlyBecause: string | und
   const look = looks.find((look) => look.name === name) ?? looks[0];
   if (!look) throw new Error('The page has no look.');
   const isHeld = read('--only-mode') !== '';
-  const because = read('--only-mode-because').replace(/^"|"$/g, '');
+  const because = read('--only-mode-because').replace(/^["']|["']$/g, '');
   return { look, mode, onlyBecause: isHeld ? because : undefined };
 }
+
+/** What someone chose with the switch, or `system`. */
+export const useChoice = () => useSyncExternalStore(subscribe, () => root.dataset.mode ?? 'system');

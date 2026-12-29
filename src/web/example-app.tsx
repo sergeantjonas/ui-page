@@ -22,10 +22,10 @@ const STATES = { packing: 'text-muted-foreground', ready: 'text-success', late: 
 /** A small screen as an app would have it, from the shared parts only. */
 export function ExampleApp() {
   const [sort, setSort] = useState('-at');
-  const [removed, setRemoved] = useState<string>();
+  const [removed, setRemoved] = useState<string[]>([]);
   const [asked, setAsked] = useState<string>();
   const by = sort.replace('-', '') as 'name' | 'at';
-  const orders = ORDERS.filter(({ name }) => name !== removed).toSorted((a, b) =>
+  const orders = ORDERS.filter(({ name }) => !removed.includes(name)).toSorted((a, b) =>
     a[by] < b[by] ? -1 : 1,
   );
   if (sort.startsWith('-')) orders.reverse();
@@ -47,7 +47,7 @@ export function ExampleApp() {
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="example-app" className="text-xl">
-          Orders of today
+          Open orders
         </h2>
         <p className="text-sm text-muted-foreground">An example: a tea shop that does not exist</p>
       </header>
@@ -104,11 +104,11 @@ export function ExampleApp() {
             <Button
               onClick={() => {
                 const was = asked;
-                setRemoved(was);
+                if (was) setRemoved((all) => [...all, was]);
                 close();
                 tell(`The order of ${was} is cancelled.`, {
                   label: 'Undo',
-                  onClick: () => setRemoved(undefined),
+                  onClick: () => setRemoved((all) => all.filter((name) => name !== was)),
                 });
               }}
             >

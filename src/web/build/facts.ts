@@ -29,7 +29,7 @@ const looks = [...cssFilesIn(join(PACKAGE, 'looks')), ...cssFilesIn(join(WEB, 'l
 
 /** The tests of the package do the same for their pictures. */
 const withStates = (css: string) =>
-  css.replace(/(?<!\\|\([\w-]+):(hover|active|focus-visible)\b/g, ':is($&, .is-$1)');
+  css.replace(/(?<!\\|\([\w-]+):(hover|active|focus-visible)(?![\w-])/g, ':is($&, .is-$1)');
 
 const URLS = /url\(\s*(["']?)(?!data:|https?:|\/|#)([^"')]+)\1\s*\)/g;
 const filesOf = ({ css, folder }: (typeof looks)[number]) =>
@@ -59,7 +59,7 @@ async function weigh(input: string, plugins: Plugin[] = []): Promise<number> {
     params: { [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY },
   }).length;
 }
-const codeOf = (part: string) => join(PACKAGE, 'dist', `${part}.js`);
+const codeOf = (part: string) => join(PACKAGE, exports[`./${part}`].default);
 const TOGETHER = 'all-parts';
 const allParts: Plugin = {
   name: TOGETHER,

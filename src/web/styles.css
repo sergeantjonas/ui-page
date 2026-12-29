@@ -26,6 +26,15 @@
   }
 }
 
+/* What the package shows above the page, in its place in a row of states. */
+[data-copy] > * {
+  position: static;
+}
+[data-copy] > dialog {
+  display: block;
+  width: 100%;
+}
+
 /* While `contrast.ts` reads the colours, so that it reads where they end up. */
 [data-measuring] *,
 [data-measuring] ::before {

@@ -38,6 +38,8 @@ const factsOf = (page: Page) =>
     ),
   );
 
+const FIELDS = 'input:not([type="radio"]), textarea, select';
+
 async function expectNoErrors(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id, nodes }) => ({ id, at: nodes.map(({ html }) => html) }))).toEqual(
@@ -123,9 +125,11 @@ for (const look of looks) {
         await openPage(page, look);
         await expect(lookSwitch(page).getByRole('radio', { name: titleOf(look) })).toBeChecked();
 
-        for (const [part, { Text, Edge }] of Object.entries(await factsOf(page))) {
+        for (const [part, { Size, Text, Edge }] of Object.entries(await factsOf(page))) {
+          expect(Number.parseFloat(Size ?? ''), `the size of ${part}`).toBeGreaterThan(0);
           expect(Number(Text), `the text of ${part}`).toBeGreaterThanOrEqual(4.5);
-          if (Edge) expect(Number(Edge), `the edge of ${part}`).toBeGreaterThanOrEqual(3);
+          const hasField = await exampleOf(page, part).locator(FIELDS).count();
+          if (hasField) expect(Number(Edge), `the edge of ${part}`).toBeGreaterThanOrEqual(3);
         }
         expect(await checkLook(page)).toEqual([]);
         await expectNoErrors(page);
@@ -133,7 +137,9 @@ for (const look of looks) {
         await expectNoErrors(page);
         for (const { part, open, layer } of LAYERS) {
           await open(exampleOf(page, part));
-          await expect(page.locator(layer).filter({ visible: true }).first()).toBeVisible();
+          await expect(
+            page.locator(`${layer}:not([data-copy] *)`).filter({ visible: true }),
+          ).toHaveCount(1);
           await expectNoErrors(page);
           await page.keyboard.press('Escape');
         }
@@ -182,6 +188,39 @@ test('puts the look in the address, and takes it from there', async ({ page }) =
 
   await page.goto('/?look=nothing');
   await expect(lookSwitch(page).getByRole('radio', { name: 'Platform' })).toBeChecked();
+});
+
+test('goes back to the look that the address names', async ({ page }) => {
+  await openPage(page, 'loud');
+  await partOf(page, 'table').getByRole('link', { name: 'Table', exact: true }).click();
+  await expect(page).toHaveURL(/#table$/);
+  await lookSwitch(page).getByRole('radio', { name: 'Neutral' }).check();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\?look=loud$/);
+  await expect(lookSwitch(page).getByRole('radio', { name: 'Loud' })).toBeChecked();
+  await expect(page.locator('html')).toHaveAttribute('data-look', 'loud');
+});
+
+test('opens at the part that a link names', async ({ page }) => {
+  await page.goto('/?look=newspaper#table');
+
+  await expect(page.getByRole('heading', { name: 'Table', exact: true })).toBeInViewport();
+});
+
+test('brings back only the order that is undone', async ({ page }) => {
+  await openPage(page);
+  const orders = page.getByRole('region', { name: 'Open orders' });
+  for (const name of ['Ann', 'Ben']) {
+    await orders.getByRole('button', { name: `Cancel the order of ${name}` }).click();
+    await page.getByRole('button', { name: 'Cancel the order', exact: true }).click();
+    await expect(orders.getByRole('rowheader', { name })).toHaveCount(0);
+  }
+
+  const message = page.getByRole('listitem').filter({ hasText: 'The order of Ann is cancelled.' });
+  await message.getByRole('button', { name: 'Undo' }).click();
+  await expect(orders.getByRole('rowheader', { name: 'Ann' })).toBeVisible();
+  await expect(orders.getByRole('rowheader', { name: 'Ben' })).toHaveCount(0);
 });
 
 test('loads only the fonts of the look that shows', async ({ page }) => {
@@ -236,6 +275,16 @@ test('shows the code of a part, and HTML without the names that React makes', as
   const html = field.getByRole('group', { name: 'Field as HTML' });
   await expect(html).toContainText('<label class="ui-field-label" for="id-1">');
   await expect(html).not.toContainText('_r_');
+
+  // These two are on the page only while they show.
+  for (const [part, title, name] of [
+    ['dialog', 'Dialog', 'ui-dialog-title'],
+    ['message', 'Message', 'ui-message'],
+  ] as const) {
+    await partOf(page, part).locator('summary').click();
+    const html = partOf(page, part).getByRole('group', { name: `${title} as HTML` });
+    await expect(html).toContainText(`class="${name}"`);
+  }
 });
 
 test('leads to a part from the list', async ({ page, isMobile }) => {

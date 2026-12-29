@@ -23,7 +23,15 @@ function useContrast(look: Look, mode: string): Record<string, Contrast> {
   return contrast;
 }
 
+/** The browser looks for the part in the address before React has drawn it. */
+function usePartOfAddress(): void {
+  useEffect(() => {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+}
+
 export function Page() {
+  usePartOfAddress();
   const { look, mode, onlyBecause } = useLook();
   const contrast = useContrast(look, mode);
   const isHeld = onlyBecause !== undefined;
@@ -63,10 +71,11 @@ export function Page() {
                 {PARTS.length} parts, together {kB(sizes.script)} of script and {kB(sizes.styles)}{' '}
                 of styles.
               </strong>{' '}
-              The size of a part is what it weighs on its own, compressed and without React. Text is
-              the lowest contrast of the words in its example and its states, which has to be 4.5 or
-              more. Edge is that of a field, 3 or more. What is disabled or busy may be paler, and
-              does not count. Your browser measures both, in the look that you see.
+              The size of a part is what it weighs on its own, compressed and without React. In a
+              project it adds a little less. Text is the lowest contrast of the words in its example
+              and its states, which has to be 4.5 or more. Edge is that of a field, 3 or more. What
+              is disabled or busy may be paler, and does not count. Your browser measures both, in
+              the look that you see.
             </p>
             {GROUPS.map(({ id, name }) => (
               <Group key={id} id={id} name={name}>

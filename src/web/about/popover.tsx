@@ -10,8 +10,6 @@ export const about: About = {
 
 export const States = () => (
   <State name="Open" isCopy>
-    <div className="ui-popover static">
-      It left Ghent this morning, and is on its way to Bruges.
-    </div>
+    <div className="ui-popover">It left Ghent this morning, and is on its way to Bruges.</div>
   </State>
 );

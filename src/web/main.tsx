@@ -8,6 +8,8 @@ import './styles.css';
 reloadAfterDeploy();
 reportErrors();
 
+const PAGES = ['/', '/index.html'];
+
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html has no #root element.');
 
@@ -20,6 +22,6 @@ createRoot(root, {
 }).render(
   <StrictMode>
     {/* The server gives this page for every address that is no file. */}
-    <Guard>{location.pathname === '/' ? <Page /> : <NotFound />}</Guard>
+    <Guard>{PAGES.includes(location.pathname) ? <Page /> : <NotFound />}</Guard>
   </StrictMode>,
 );

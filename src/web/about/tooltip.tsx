@@ -10,6 +10,6 @@ export const about: About = {
 
 export const States = () => (
   <State name="Open" isCopy>
-    <span className="ui-tooltip static">Goes for good in 30 days</span>
+    <span className="ui-tooltip">Goes for good in 30 days</span>
   </State>
 );

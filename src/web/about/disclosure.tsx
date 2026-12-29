@@ -5,7 +5,7 @@ import { Held, HOVER, State } from '../state.tsx';
 export const about: About = {
   group: 'open',
   title: 'Row that opens',
-  says: 'Keeps the details away until someone asks. The search of the browser finds them all the same.',
+  says: 'Keeps the details away until someone asks.',
 };
 
 const One = ({ open = false }) => (

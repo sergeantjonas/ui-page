@@ -2,9 +2,10 @@
 const EMPTY = /^<(input|br|img|hr)\b/;
 
 /** What the browser has, with a line for each tag. It is the same for every framework. */
-export function htmlOf(box: Element): string {
+export function htmlOf(boxes: Element[]): string {
   const names = new Map<string, string>();
-  const html = box.innerHTML.replace(/_r_\w+?_/g, (id) => {
+  const all = boxes.map((box) => box.innerHTML).join('\n');
+  const html = all.replace(/_r_\w+?_/g, (id) => {
     // React makes these. A page of someone else gives its own.
     const name = names.get(id) ?? `id-${names.size + 1}`;
     names.set(id, name);

@@ -28,6 +28,11 @@ export const kB = (bytes: number) => `${(bytes / 1000).toFixed(2)} kB`;
 /** Rounded down, so that it never says 4.5 for something just below. */
 const ratio = (value: number) => (Math.floor(value * 10) / 10).toFixed(1);
 
+/** What stands in the HTML of a part. */
+const inHtml = (box: Element, { isDrawnLater }: About) => [
+  ...box.querySelectorAll(isDrawnLater ? '[data-copy]' : '[data-part]:not([inert])'),
+];
+
 type PartProps = (typeof PARTS)[number] & {
   contrast: Contrast | undefined;
   /** Stands in the place of the example, where the look has no use for the part. */
@@ -36,7 +41,7 @@ type PartProps = (typeof PARTS)[number] & {
 
 export function Part(props: PartProps) {
   const { name, about, code, Example, States, contrast, instead } = props;
-  const example = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [html, setHtml] = useState('');
   return (
     <section
@@ -64,8 +69,8 @@ export function Part(props: PartProps) {
         <p className="max-w-prose text-pretty text-muted-foreground">{about.says}</p>
       </header>
 
-      <div className="overflow-hidden rounded-lg border bg-card">
-        <div ref={example} data-part={name} className="min-w-0 p-4 sm:p-6">
+      <div ref={box} className="overflow-hidden rounded-lg border bg-card">
+        <div data-part={name} className="min-w-0 p-4 sm:p-6">
           {instead ?? <Example />}
         </div>
         {!instead && (
@@ -73,7 +78,7 @@ export function Part(props: PartProps) {
             <Disclosure
               summary={States ? 'Its states, and the code' : 'The code'}
               onToggle={({ currentTarget }) => {
-                if (currentTarget.open && example.current) setHtml(htmlOf(example.current));
+                if (currentTarget.open && box.current) setHtml(htmlOf(inHtml(box.current, about)));
               }}
             >
               <div className="grid grid-cols-[minmax(0,1fr)] gap-6 py-2">
