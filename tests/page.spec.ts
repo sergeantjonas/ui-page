@@ -83,6 +83,20 @@ test('asks again in the example of an answer that did not come', async ({ page }
   await expect(heading).toBeFocused();
 });
 
+test('goes back to now in the example of the moment, and keeps the focus', async ({ page }) => {
+  await openPage(page);
+  const example = exampleOf(page, 'moment');
+  const slider = example.getByRole('slider', { name: 'Moment on both graphs' });
+  const back = example.getByRole('button', { name: 'Back to now' });
+  await slider.press('Home');
+  await expect(slider).toHaveAttribute('aria-valuetext', '0:00 to 1:00');
+
+  await back.press('Enter');
+  await expect(back).toBeDisabled();
+  await expect(slider).toBeFocused();
+  await expect(slider).toHaveAttribute('aria-valuetext', 'Now');
+});
+
 test('shows every part of the package', async ({ page }) => {
   await openPage(page);
 

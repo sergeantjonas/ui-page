@@ -1,6 +1,7 @@
 import { Button } from '@vyoh/ui/button';
 import { Lines, type Values } from '@vyoh/ui/lines';
 import { MomentSlider, Moments, useKeptMoment, useMoment } from '@vyoh/ui/moment';
+import { type RefObject, useRef } from 'react';
 
 const hours = Array.from({ length: 24 }, (_, hour) => hour);
 const visitors = hours.map((hour) => Math.max(0, Math.round(20 * Math.sin((hour - 4) / 7))));
@@ -14,23 +15,29 @@ const Figure = ({ values }: { values: Values }) => (
   <span className="font-figures">{values[useMoment() ?? values.length - 1]}</span>
 );
 
-function BackToNow() {
+function BackToNow({ slider }: { slider: RefObject<HTMLInputElement | null> }) {
   const [kept, keep] = useKeptMoment();
+  const back = () => {
+    keep(null);
+    // This button switches itself off, so the focus needs another place.
+    slider.current?.focus();
+  };
   return (
-    <Button variant="outline" disabled={kept === null} onClick={() => keep(null)}>
+    <Button variant="outline" disabled={kept === null} onClick={back}>
       Back to now
     </Button>
   );
 }
 
 export function Example() {
+  const slider = useRef<HTMLInputElement>(null);
   return (
     <Moments count={24} className="grid gap-3 text-sm">
       <div className="flex items-center justify-between gap-3">
         <When />
-        <BackToNow />
+        <BackToNow slider={slider} />
       </div>
-      <MomentSlider aria-label="Moment on both graphs" say={say} />
+      <MomentSlider ref={slider} aria-label="Moment on both graphs" say={say} />
       <div className="grid gap-1">
         <p>
           Visitors: <Figure values={visitors} />
