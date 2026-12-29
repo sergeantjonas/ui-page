@@ -29,6 +29,7 @@
   --radius: 1rem;
 
   --brand: var(--foreground);
+  --checkbox-edge: var(--border);
   --primary-hover: var(--primary);
   --primary-press: var(--primary);
   --weight-heading: 800;
@@ -43,9 +44,6 @@
 }
 
 /* What the tokens cannot say. */
-.ui-bar {
-  background: color-mix(in oklab, var(--foreground) 18%, var(--card));
-}
 .ui-button-primary,
 .ui-button-outline {
   border: 2px solid var(--border);
@@ -63,7 +61,4 @@
 }
 .ui-input:is(textarea, [type="file"]) {
   border-radius: var(--radius);
-}
-.ui-checkbox:checked {
-  border-color: var(--border);
 }

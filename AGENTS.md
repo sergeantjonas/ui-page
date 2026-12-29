@@ -27,8 +27,8 @@ What is unusual here. The README has the commands and the layout.
   `src/web/about/<name>.tsx` with its group, its sentence and its states. Put nothing in
   the first that someone would not copy.
 - **A test fails** when a component of a part is in no example, and when a class of
-  `ui.css` is on no real part. A copy that is written by hand is marked with `isCopy`, and
-  does not count.
+  `ui.css` is on no real part. What is marked with `isCopy` does not count: a copy that is
+  written by hand, or a state that the example shows only later.
 - **A look is a file,** in the package or in `src/web/looks/`, and the page finds it by
   itself. `src/web/build/facts.ts` puts each in the page as it is, turned off. Do not
   import one in `styles.css`: its values would win from every other look. The reasons for

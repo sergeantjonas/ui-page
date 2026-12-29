@@ -11,7 +11,7 @@ export type About = {
   group: (typeof GROUPS)[number]['id'];
   title: string;
   says: string;
-  /** The part is only on the page while it shows, so the HTML is that of its copy. */
+  /** The part is only on the page while it shows, so the HTML is that of the state with `isCopy`. */
   isDrawnLater?: true;
   /** What a page without React has to do itself. */
   withoutReact?: string;

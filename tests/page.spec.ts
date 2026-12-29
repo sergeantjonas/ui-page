@@ -68,6 +68,21 @@ const LAYERS: { part: string; open: (part: Locator) => Promise<void>; layer: str
   { part: 'dialog', open: (part) => part.getByRole('button').first().click(), layer: '.ui-dialog' },
 ];
 
+test('asks again in the example of an answer that did not come', async ({ page }) => {
+  await openPage(page);
+  const example = exampleOf(page, 'no-answer');
+  const heading = example.getByRole('heading', { name: 'Order 40' });
+
+  await example.getByRole('button', { name: 'Ask for it' }).press('Enter');
+  await expect(heading).toBeFocused();
+  await expect(example.getByRole('alert')).toHaveText('The server did not answer.');
+  await expectNoErrors(page);
+
+  await example.getByRole('button', { name: 'Try again' }).press('Enter');
+  await expect(example.getByText('Two tins of green tea')).toBeVisible();
+  await expect(heading).toBeFocused();
+});
+
 test('shows every part of the package', async ({ page }) => {
   await openPage(page);
 

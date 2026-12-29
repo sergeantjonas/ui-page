@@ -36,9 +36,6 @@
 }
 
 /* What the tokens cannot say. */
-.ui-bar {
-  background: color-mix(in oklab, var(--foreground) 18%, var(--background));
-}
 .ui-input[aria-invalid="true"] {
   box-shadow: 0 1px 0 var(--destructive);
 }
