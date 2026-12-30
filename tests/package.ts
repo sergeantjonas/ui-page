@@ -5,13 +5,16 @@ import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
 const PACKAGE = join(ROOT, 'node_modules/@vyoh/ui');
-/** No parts: for a build, and for a test. */
-const NO_PART = ['vite', 'test'];
+/** No parts: for a build, for a test, and the drawings that `icon` draws. */
+const NO_PART = ['vite', 'test', 'icons'];
 
 const { exports } = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8'));
 export const partsOfPackage = Object.keys(exports)
   .map((name) => name.slice(2))
   .filter((name) => !name.includes('.') && !name.includes('*') && !NO_PART.includes(name));
+
+export const iconsOfPackage =
+  readFileSync(join(PACKAGE, 'dist/icons.js'), 'utf8').match(/^export const \w+Icon\b/gm) ?? [];
 
 export const looks = [join(PACKAGE, 'looks'), join(ROOT, 'src/web/looks')].flatMap((folder) =>
   readdirSync(folder)

@@ -31,6 +31,7 @@
   --weight-heading: 500;
   --control: 2.375rem;
   --text-control: 1.0625rem;
+  --icon-line: 1.5;
   --shadow-overlay: none;
   --duration: 0ms;
 }
@@ -50,4 +51,11 @@
 }
 .ui-dialog {
   border-width: 3px 0 1px;
+}
+/* Its letters stand high in their line, so an icon in the middle of that line is too low. In
+   plain text an icon stands on the line itself, and a button with only an icon has no word
+   beside it. In the switch all three move, so that they stay in one line. */
+.ui-choice-icons .ui-icon,
+.ui-button:not(.ui-button-icon) > .ui-icon {
+  translate: 0 -0.12em;
 }

@@ -20,5 +20,6 @@ export function htmlOf(boxes: Element[]): string {
     lines.push('  '.repeat(depth) + line);
     if (line.startsWith('<') && !line.startsWith('</') && !EMPTY.test(line)) depth += 1;
   }
-  return lines.join('\n');
+  // An element with nothing in it stays on its line, such as the path of an icon.
+  return lines.join('\n').replace(/(<([\w-]+)[^>]*>)\n\s*<\/\2>/g, '$1</$2>');
 }

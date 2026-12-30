@@ -34,6 +34,9 @@ What is unusual here. The README has the commands and the layout.
 - **A test fails** when a component of a part is in no example, and when a class of
   `ui.css` is on no real part. What is marked with `isCopy` does not count: a copy that is
   written by hand, or a state that the example shows only later.
+- **All icons are only on `/icons`,** from `virtual:icons`, which `src/web/build/facts.ts`
+  makes. An `import()` of `@vyoh/ui/icons` would bring them all to the first page, because
+  the switch takes three from the same module. A test looks at that.
 - **A look is a file,** in the package or in `src/web/looks/`, and the page finds it by
   itself. `src/web/build/facts.ts` puts each in the page as it is, turned off. Do not
   import one in `styles.css`: its values would win from every other look. The reasons for

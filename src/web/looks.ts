@@ -60,14 +60,14 @@ function subscribe(changed: () => void): () => void {
 const now = () =>
   `${root.dataset.look} ${root.dataset.mode ?? (system.matches ? 'dark' : 'light')}`;
 
-/** The look that shows, and the reason when it has only one mode. */
-export function useLook(): { look: Look; mode: string; onlyBecause: string | undefined } {
+/** The look that shows, and what the page says when that look has only one mode. */
+export function useLook(): { look: Look; mode: string; held: string | undefined } {
   const [name, mode = ''] = useSyncExternalStore(subscribe, now).split(' ');
   const look = looks.find((look) => look.name === name) ?? looks[0];
   if (!look) throw new Error('The page has no look.');
   const isHeld = read('--only-mode') !== '';
   const because = read('--only-mode-because').replace(/^["']|["']$/g, '');
-  return { look, mode, onlyBecause: isHeld ? because : undefined };
+  return { look, mode, held: isHeld ? `${titleOf(look)} is only ${mode}. ${because}` : undefined };
 }
 
 /** What someone chose with the switch, or `system`. */

@@ -73,6 +73,7 @@ how to release the hold.
 | `src/server/`         | the server, without an API of its own                                                       |
 | `src/web/parts/`      | an example of each part, which the page also shows as code                                  |
 | `src/web/about/`      | what the page says about each part, and its states                                          |
+| `src/web/icon*.tsx`   | the page at `/icons`, which searches all icons                                              |
 | `src/web/looks/`      | the two looks that are made for this page                                                   |
 | `src/web/build/`      | reads the parts, looks and sizes from the installed package                                 |
 | `src/web/contrast.ts` | measures the contrast of what the browser shows                                             |

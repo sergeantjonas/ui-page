@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, type Response, test } from '@playwright/test';
+import { aArrowDownIcon, plusIcon, xIcon } from '@vyoh/ui/icons';
 import { checkLook } from '@vyoh/ui/test';
-import { classesOfPackage, looks, partsOfPackage } from './package.ts';
+import { classesOfPackage, iconsOfPackage, looks, partsOfPackage } from './package.ts';
 
 const lookSwitch = (page: Page) => page.getByRole('group', { name: 'Look', exact: true });
 /** The one in the bar, or on a phone the one below the first text. */
@@ -328,6 +329,11 @@ test('shows the code of a part, and HTML without the names that React makes', as
   await expect(html).toContainText('<label class="ui-field-label" for="id-1">');
   await expect(html).not.toContainText('_r_');
 
+  await partOf(page, 'icon').locator('summary').click();
+  await expect(partOf(page, 'icon').getByRole('group', { name: 'Icon as HTML' })).toContainText(
+    `<path d="${plusIcon}"></path>`,
+  );
+
   // These two are on the page only while they show.
   for (const [part, title, name] of [
     ['dialog', 'Dialog', 'ui-dialog-title'],
@@ -347,6 +353,98 @@ test('leads to a part from the list', async ({ page, isMobile }) => {
 
   await expect(page.getByRole('heading', { name: 'Table', exact: true })).toBeInViewport();
   if (isMobile) await expect(list.getByRole('link', { name: 'Table' })).toBeHidden();
+});
+
+/** Of the icons that the search leaves. */
+const namesOf = (page: Page) =>
+  page.getByRole('list', { name: 'Icons' }).getByRole('listitem').allTextContents();
+
+test('searches all icons, on a page of their own', async ({ page }) => {
+  const loaded: string[] = [];
+  const scripts: Promise<string>[] = [];
+  const keep = (response: Response) => {
+    if (response.url().endsWith('.js')) scripts.push(response.text());
+  };
+  page.on('response', keep);
+  page.on('request', (request) => loaded.push(new URL(request.url()).pathname));
+  const isAll = (path: string) => path.includes('icon-search');
+  await openPage(page, 'newspaper');
+  await page.waitForLoadState('networkidle');
+  expect(loaded.filter(isAll)).toEqual([]);
+  // Nor in another file: this one is on no page but that of the icons.
+  page.off('response', keep);
+  const first = (await Promise.all(scripts)).join('');
+  expect(first).toContain(xIcon);
+  expect(first).not.toContain(aArrowDownIcon);
+  const early = page.locator('link[rel="modulepreload"][href*="icon-search"]');
+  await expect(early).toHaveCount(0);
+
+  await partOf(page, 'icon').getByRole('link', { name: 'Search all icons' }).click();
+  await expect(page).toHaveURL(/\/icons\?look=newspaper$/);
+  await expect(page).toHaveTitle('All icons of the shared parts of vyoh.gg');
+  const field = page.getByRole('searchbox', { name: 'Search by name' });
+  await expect(page.getByRole('status').first()).toHaveText(
+    `${iconsOfPackage.length.toLocaleString('en')} icons`,
+  );
+  expect(loaded.filter(isAll)).toHaveLength(1);
+  await expect(early).toHaveCount(1);
+
+  // As Lucide writes it, and as a project imports it, also before the last letter.
+  for (const asked of ['arrow-up-right', 'arrowUpRightIco', 'arrowUpRightIcon']) {
+    await field.fill('');
+    await field.fill(asked);
+    await expect.poll(async () => (await namesOf(page))[0]).toBe('arrowUpRightIcon');
+  }
+  await field.fill('letter-i');
+  await expect.poll(async () => (await namesOf(page))[0]).toBe('letterIIcon');
+  await field.fill('x');
+  await expect.poll(async () => (await namesOf(page))[0]).toBe('xIcon');
+  await field.fill('no such icon');
+  await expect(page.getByText('No icon has this in its name.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'The parts' }).click();
+  await expect(page).toHaveURL(/\/\?look=newspaper#icon$/);
+});
+
+test('has an arrow after a link to another site, on the line of its last word', async ({
+  page,
+}) => {
+  await openPage(page);
+  const link = page.getByRole('link', { name: 'the parts', exact: true });
+  const last = link.locator('span', { has: page.locator('.ui-icon') });
+  await expect(last).toHaveText('parts');
+  await expect(last).toHaveCSS('white-space', 'nowrap');
+});
+
+test('shows more icons near the end of the list', async ({ page }) => {
+  await page.goto('/icons');
+  const icons = page.getByRole('list', { name: 'Icons' }).getByRole('listitem');
+  await expect(icons).toHaveCount(240);
+  await icons.last().scrollIntoViewIfNeeded();
+  await expect.poll(() => icons.count()).toBeGreaterThan(240);
+});
+
+for (const look of looks) {
+  test(`has a page of icons that can be read and fits, in ${look}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto(`/icons?look=${look}`);
+      await expect(page.getByRole('list', { name: 'Icons' })).toBeVisible();
+      expect(await tooWide(page)).toBe(0);
+      expect(await checkLook(page)).toEqual([]);
+      await expectNoErrors(page);
+    }
+  });
+}
+
+test('keeps the ring in the choice of a look after an arrow key', async ({ page }) => {
+  await openPage(page);
+  await lookSwitch(page).getByRole('radio', { name: 'Platform' }).focus();
+  await page.keyboard.press('ArrowRight');
+  const next = lookSwitch(page).getByRole('radio', { name: 'Neutral' });
+  await expect(next).toBeFocused();
+  await expect(next).toHaveCSS('outline-style', 'solid');
 });
 
 test('says so on an address that leads nowhere', async ({ page }) => {

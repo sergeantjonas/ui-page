@@ -8,8 +8,8 @@ import { build, type Plugin } from 'vite';
 
 const WEB = join(import.meta.dirname, '..');
 const PACKAGE = join(WEB, '../../node_modules/@vyoh/ui');
-/** Exports for a build and for a test, which are no part of a page. */
-const NO_PART = ['vite', 'test'];
+/** Exports for a build and for a test, and the drawings of the icons. None is a part. */
+const NO_PART = ['vite', 'test', 'icons'];
 /** The looks in the order of the bar. One that is not here comes after them. */
 const ORDER = ['platform', 'neutral', 'newspaper', 'loud'];
 
@@ -95,6 +95,12 @@ const CHOOSE = `{
 }`;
 
 const FACTS = 'virtual:facts';
+/**
+ * Every icon by its name, for the page that searches them. It is a copy, because a module
+ * ends in one file: an `import()` of the package's own would bring all icons to the first
+ * page too, which takes three of them for its switch.
+ */
+const ICONS = 'virtual:icons';
 
 /**
  * Gives the page the module `virtual:facts`, and puts the file of each look in its head as
@@ -127,8 +133,13 @@ export function facts(): Plugin {
       }
       sizes ??= await weighAll();
     },
-    resolveId: (id) => (id === FACTS ? `\0${FACTS}` : undefined),
-    load(id) {
+    resolveId: (id) => (id === FACTS || id === ICONS ? `\0${id}` : undefined),
+    async load(id) {
+      if (id === `\0${ICONS}`) {
+        const icons = Object.entries(await import(codeOf('icons')));
+        // A browser reads this much faster as JSON than as code.
+        return `export const icons = JSON.parse(${JSON.stringify(JSON.stringify(icons))});`;
+      }
       if (id !== `\0${FACTS}`) return undefined;
       const all = { version, parts, sizes, looks: looks.map(({ name, css }) => ({ name, css })) };
       return Object.entries(all)
@@ -151,7 +162,20 @@ export function facts(): Plugin {
           if (!built) throw new Error(`The page has no ${file}, which a look asks for.`);
           return `/${built.fileName}`;
         };
+        const search = Object.values(bundle ?? {}).find(
+          (one) => one.type === 'chunk' && one.name === 'icon-search',
+        );
+        if (bundle && !search)
+          throw new Error('The build has no file of icon-search.tsx, to ask for early.');
+        // Otherwise the browser asks for it only after the script of the page has run.
+        const early = `if (/^\\/icons\\/?$/.test(location.pathname)) {
+  const link = document.createElement('link');
+  link.rel = 'modulepreload';
+  link.href = '/${search?.fileName}';
+  document.head.append(link);
+}`;
         return [
+          ...(search ? [{ tag: 'script', children: early, injectTo: 'head' as const }] : []),
           ...looks.map(({ name, folder, css }) => ({
             tag: 'style',
             attrs: { 'data-look': name, media: 'not all' },
