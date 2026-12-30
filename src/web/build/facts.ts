@@ -11,7 +11,20 @@ const PACKAGE = join(WEB, '../../node_modules/@vyoh/ui');
 /** Exports for a build and for a test, and the drawings of the icons. None is a part. */
 const NO_PART = ['vite', 'test', 'icons'];
 /** The looks in the order of the bar. One that is not here comes after them. */
-const ORDER = ['platform', 'neutral', 'newspaper', 'loud'];
+const ORDER = [
+  'platform',
+  'neutral',
+  'ebb',
+  'nightjar',
+  'lantern',
+  'polder',
+  'verso',
+  'kitchen',
+  'sounding',
+  'slate',
+  'newspaper',
+  'loud',
+];
 
 const { version, exports } = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8'));
 const parts = Object.keys(exports)

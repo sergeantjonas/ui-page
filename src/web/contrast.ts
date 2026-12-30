@@ -39,7 +39,12 @@ const FLAT = /^linear-gradient\((.+), \1\)$/;
 /** Pictures of the parts themselves, which stand beside the words: an arrow and a shade. */
 const BESIDE = '.ui-select, .ui-table-frame';
 
-/** What lies under an element, from the page up, or nothing when that is a picture. */
+const isOpaque = (colour: string) => !/^rgba|\/|^transparent/.test(colour);
+
+/**
+ * What lies under an element, from the first colour that hides the rest, or nothing when that
+ * is a picture. So words on a card can be measured in a look whose page has a gradient.
+ */
 function groundsOf(element: Element | null): string[] | undefined {
   const grounds: string[] = [];
   for (let one = element; one; one = one.parentElement) {
@@ -50,6 +55,7 @@ function groundsOf(element: Element | null): string[] | undefined {
       grounds.unshift(colour);
     }
     grounds.unshift(backgroundColor);
+    if (grounds.some(isOpaque)) break;
   }
   return grounds;
 }

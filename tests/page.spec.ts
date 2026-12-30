@@ -149,6 +149,31 @@ test('offers every look', async ({ page }) => {
   }
 });
 
+/** Whether all of the chosen name is within the row of names, which scrolls. */
+const isChosenInView = (page: Page) =>
+  lookSwitch(page).evaluate((names) => {
+    const name = names.querySelector('label:has(:checked)')?.getBoundingClientRect();
+    const row = names.parentElement?.getBoundingClientRect();
+    return name && row && name.left >= row.left && name.right <= row.right;
+  });
+
+test('keeps the chosen name in view, also on a phone', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const look of looks) {
+    await openPage(page, look);
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => isChosenInView(page), look).toBe(true);
+  }
+  for (const look of looks) {
+    await lookSwitch(page)
+      .getByRole('radio', { name: titleOf(look) })
+      .check();
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => isChosenInView(page), `${look}, after a switch`).toBe(true);
+  }
+});
+
 for (const look of looks) {
   for (const colorScheme of ['light', 'dark'] as const) {
     test.describe(`${look}, ${colorScheme}`, () => {
@@ -161,8 +186,13 @@ for (const look of looks) {
         await openPage(page, look);
         await expect(lookSwitch(page).getByRole('radio', { name: titleOf(look) })).toBeChecked();
 
+        const isHeld = await page.evaluate(
+          () => getComputedStyle(document.documentElement).getPropertyValue('--only-mode') !== '',
+        );
         for (const [part, { Size, Text, Edge }] of Object.entries(await factsOf(page))) {
           expect(Number.parseFloat(Size ?? ''), `the size of ${part}`).toBeGreaterThan(0);
+          // The page says in its place why there is no switch.
+          if (part === 'mode-switch' && isHeld) continue;
           expect(Number(Text), `the text of ${part}`).toBeGreaterThanOrEqual(4.5);
           const hasField = await exampleOf(page, part).locator(FIELDS).count();
           if (hasField) expect(Number(Edge), `the edge of ${part}`).toBeGreaterThanOrEqual(3);
@@ -195,6 +225,7 @@ for (const look of looks) {
 }
 
 test('gives the same numbers after a switch as on a fresh page', async ({ page }) => {
+  test.slow();
   const fresh: Record<string, unknown> = {};
   for (const look of looks) {
     await openPage(page, look);
@@ -290,22 +321,13 @@ test('loads only the fonts of the look that shows', async ({ page }) => {
 });
 
 test('holds a look with one mode in it, and gives the choice back', async ({ page, context }) => {
-  // None of the looks has one mode yet, so this makes one.
-  await page.route('/?look=neutral', async (route) => {
-    const response = await route.fetch();
-    const html = await response.text();
-    const only = ':root { --only-mode: dark; --only-mode-because: "It is a cinema."; ';
-    const start = html.indexOf(':root {', html.indexOf('data-look="neutral"'));
-    const body = html.slice(0, start) + only + html.slice(start + ':root {'.length);
-    await route.fulfill({ response, body });
-  });
   const cookie = async () => (await context.cookies()).find(({ name }) => name === 'vyoh-mode');
 
   await openPage(page, 'platform');
   await modeSwitch(page).getByRole('radio', { name: 'Light' }).check();
-  await openPage(page, 'neutral');
+  await openPage(page, 'lantern');
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
-  await expect(page.getByText('Neutral is only dark. It is a cinema.')).toHaveCount(2);
+  await expect(page.getByText('Lantern is only dark. It is one lamp')).toHaveCount(2);
   await expect(modeSwitch(page)).toHaveCount(0);
   expect(await checkLook(page)).toEqual([]);
 
