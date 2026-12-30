@@ -181,6 +181,8 @@ for (const look of looks) {
       test.use({ colorScheme, contextOptions: { reducedMotion: 'reduce' } });
 
       test('can be read, also with everything open', async ({ page }) => {
+        // It looks at the whole page five times, which takes GitHub's machine about 30 seconds.
+        test.slow();
         const errors: string[] = [];
         page.on('pageerror', (error) => errors.push(error.message));
         await openPage(page, look);
