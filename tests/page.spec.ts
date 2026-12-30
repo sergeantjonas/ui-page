@@ -416,6 +416,35 @@ test('has an arrow after a link to another site, on the line of its last word', 
   await expect(last).toHaveCSS('white-space', 'nowrap');
 });
 
+test('reads out that the icons are under way, and how many there are after a pause', async ({
+  page,
+}) => {
+  const { promise: held, resolve: letGo } = Promise.withResolvers<void>();
+  await page.route('**/icon-search*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  // Safari's engine has not loaded the page before the file that is held.
+  await page.goto('/icons', { waitUntil: 'commit' });
+  const said = page.getByRole('status').first();
+  await expect(said).toHaveText('Getting the icons…');
+  letGo();
+  await expect(said).toHaveText(/^[\d,]+ icons$/);
+
+  const all = await said.evaluateHandle((element) => {
+    const texts: (string | null)[] = [];
+    new MutationObserver(() => texts.push(element.textContent)).observe(element, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    return texts;
+  });
+  await page.getByRole('searchbox').pressSequentially('letter-i', { delay: 30 });
+  await expect(said).toHaveText(/^\d+ icons for letter-i$/);
+  expect(await all.jsonValue()).toHaveLength(1);
+});
+
 test('shows more icons near the end of the list', async ({ page }) => {
   await page.goto('/icons');
   const icons = page.getByRole('list', { name: 'Icons' }).getByRole('listitem');
