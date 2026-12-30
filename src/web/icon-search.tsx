@@ -2,8 +2,9 @@ import { icons } from 'virtual:icons';
 import { Icon } from '@vyoh/ui/icon';
 import { searchIcon } from '@vyoh/ui/icons';
 import { ListEnd } from '@vyoh/ui/list-end';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, memo, useMemo, useState } from 'react';
 import { Away } from './links.tsx';
+import { useSay } from './say.ts';
 
 const AT_ONCE = 240;
 const TEXTS = {
@@ -61,11 +62,16 @@ const Name = ({ children }: { children: string }) =>
     </Fragment>
   ));
 
-export default function IconSearch() {
+// `memo`, because what is said changes the page around it, and not the icons.
+export default memo(function IconSearch({ say }: { say: (text: string) => void }) {
   const [asked, setAsked] = useState('');
   const [count, setCount] = useState(AT_ONCE);
   const found = useMemo(() => find(asked), [asked]);
   const shown = found.slice(0, count);
+  const total = found.length === 1 ? '1 icon' : `${found.length.toLocaleString('en')} icons`;
+  // With the words, or a next search with as many icons would say nothing.
+  const words = asked.trim();
+  useSay(words ? `${total} for ${words}` : total, say, 700);
   return (
     <div className="grid min-h-dvh content-start gap-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -90,9 +96,7 @@ export default function IconSearch() {
             className="ui-input pl-10!"
           />
         </div>
-        <p role="status" className="text-sm text-muted-foreground">
-          {found.length === 1 ? '1 icon' : `${found.length.toLocaleString('en')} icons`}
-        </p>
+        <p className="text-sm text-muted-foreground">{total}</p>
       </div>
       {found.length === 0 ? (
         <p className="max-w-prose">
@@ -127,4 +131,4 @@ export default function IconSearch() {
       />
     </div>
   );
-}
+});
