@@ -57,10 +57,10 @@ What is unusual here. The README has the commands and the layout.
   error that your own code catches is only there when it calls `report()`.
 - **Only `dependencies` reach the image.** What the server imports goes there.
   What the page imports goes in `devDependencies`, because Vite bundles it.
-- **`.github/workflows/pipeline.yml` is the same in every project.** The
-  Dockerfile, the checks and the shared settings come from `@vyoh/platform`. A
-  change to any of these is a change for all projects, in
-  `github.com/sergeantjonas/platform`.
+- **`.github/workflows/pipeline.yml` is written by `pnpm platform update`,** from the
+  template of all projects and `pageParts` in `platform.jsonc`. The Dockerfile, the
+  checks and the shared settings come from `@vyoh/platform`. A change to any of these is
+  a change for all projects, in `github.com/sergeantjonas/platform`.
 - **After a new version of `@vyoh/platform`, run `pnpm platform update`** and
   commit what it writes. Until then `pnpm verify` can fail at its first check.
   `@vyoh/server` and `@vyoh/ui` always get the same version.
