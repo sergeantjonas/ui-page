@@ -10,7 +10,7 @@ export const NOW = '2026-12-28T19:30:00+01:00';
 export const answers: Answers = {};
 
 /** The page in one of its looks. */
-const look = (name: 'platform' | 'neutral' | 'newspaper' | 'loud'): Shot => ({
+const look = (name: 'ebb' | 'nightjar' | 'newspaper' | 'platform'): Shot => ({
   path: `/?look=${name}`,
   ready: async (page) => {
     await page.getByRole('heading', { name: 'Open orders' }).waitFor();
@@ -20,10 +20,10 @@ const look = (name: 'platform' | 'neutral' | 'newspaper' | 'loud'): Shot => ({
 
 /** For the room in Prism, and for when someone shares the link. */
 export const room: { laptop: Shot; phone: Shot } = {
-  laptop: look('loud'),
-  phone: look('newspaper'),
+  laptop: { ...look('ebb'), colours: 'dark' },
+  phone: { ...look('nightjar'), colours: 'dark' },
 };
-export const share: Shot = look('loud');
+export const share: Shot = room.laptop;
 
 /** For the story, by the name that story.md uses: `newspaper` is `newspaper-1440.webp`. */
 export const story: Record<string, StoryShot> = {
