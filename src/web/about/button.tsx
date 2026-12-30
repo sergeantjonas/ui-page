@@ -1,4 +1,6 @@
 import { Button } from '@vyoh/ui/button';
+import { Icon } from '@vyoh/ui/icon';
+import { xIcon } from '@vyoh/ui/icons';
 import type { About } from '../about.ts';
 import { Held, HOVER, State } from '../state.tsx';
 
@@ -45,9 +47,7 @@ export const States = () => (
     <State name="Only an icon, and disabled">
       <div className="flex gap-3">
         <Button variant="outline" icon aria-label="Close">
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
+          <Icon of={xIcon} />
         </Button>
         <Button disabled>Save</Button>
       </div>

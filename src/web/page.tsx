@@ -1,12 +1,13 @@
-import { looks, sizes, version } from 'virtual:facts';
+import { sizes } from 'virtual:facts';
 import { Disclosure } from '@vyoh/ui/disclosure';
 import { Messages } from '@vyoh/ui/message';
-import { ModeSwitch } from '@vyoh/ui/mode-switch';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { GROUPS } from './about.ts';
 import { type Contrast, measureParts } from './contrast.ts';
 import { ExampleApp } from './example-app.tsx';
-import { type Look, putOn, titleOf, useLook } from './looks.ts';
+import { Frame } from './frame.tsx';
+import { Away } from './links.tsx';
+import { type Look, titleOf, useLook } from './looks.ts';
 import { Code, kB, PARTS, Part } from './part.tsx';
 
 const partsOf = (group: string) => PARTS.filter(({ about }) => about.group === group);
@@ -49,35 +50,14 @@ function usePartOfAddress(): void {
 
 export function Page() {
   usePartOfAddress();
-  const { look, mode, onlyBecause } = useLook();
+  const { look, mode, held } = useLook();
   const contrast = useContrast(look, mode);
-  const isHeld = onlyBecause !== undefined;
-  const held = isHeld ? `${titleOf(look)} is only ${mode}. ${onlyBecause}` : undefined;
   return (
     <>
-      <div className="sticky top-0 z-10 border-b bg-background">
-        <header className="mx-auto flex max-w-6xl items-center gap-x-6 px-4 sm:px-6">
-          <p className="mr-auto font-figures text-sm max-md:hidden">@vyoh/ui {version}</p>
-          {/* Scrolls when there are more looks than fit. */}
-          <div className="-mx-1 min-w-0 overflow-x-auto px-1 py-2">
-            <LookSwitch look={look} />
-          </div>
-          {!isHeld && <ModeSwitch className="shrink-0 max-sm:hidden" />}
-        </header>
-      </div>
-
-      <main className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-14 px-4 pt-10 sm:px-6 sm:pt-16">
-        <header className="grid gap-5">
-          <h1 className="max-w-3xl text-4xl/tight text-balance sm:text-6xl/[1.05]">
-            The same parts, in any look
-          </h1>
-          <p className="max-w-prose text-lg text-pretty text-muted-foreground">
-            These are the parts that the projects on vyoh.gg share. Choose another look above: this
-            whole page takes it on, and not one part changes its code.
-          </p>
-          {held ? <p>{held}</p> : <ModeSwitch className="justify-self-start sm:hidden" />}
-        </header>
-
+      <Frame
+        title="The same parts, in any look"
+        says="These are the parts that the projects on vyoh.gg share. Choose another look above: this whole page takes it on, and not one part changes its code."
+      >
         <ExampleApp />
 
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[11rem_minmax(0,1fr)]">
@@ -109,7 +89,7 @@ export function Page() {
             <Group id="look" name="What a look is">
               <p className="max-w-prose text-muted-foreground">
                 One file of plain CSS. This is all of {titleOf(look)}
-                {isHeld ? '' : ', for light and for dark'}.
+                {held ? '' : ', for light and for dark'}.
               </p>
               <div className="rounded-lg border bg-card p-4 sm:p-6">
                 <Code label={`The file of ${titleOf(look)}`}>{look.css.trim()}</Code>
@@ -118,7 +98,7 @@ export function Page() {
           </div>
         </div>
         <Messages close="Close" />
-      </main>
+      </Frame>
 
       <footer className="mx-auto mt-24 flex max-w-6xl flex-wrap justify-between gap-x-8 gap-y-3 border-t px-4 py-8 text-sm text-muted-foreground sm:px-6">
         <p>
@@ -136,14 +116,6 @@ export function Page() {
   );
 }
 
-function Away({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <a href={to} className="text-foreground underline underline-offset-4">
-      {children}
-    </a>
-  );
-}
-
 function Group({ id, name, children }: { id: string; name: string; children: ReactNode }) {
   return (
     <section
@@ -155,25 +127,6 @@ function Group({ id, name, children }: { id: string; name: string; children: Rea
       </h2>
       {children}
     </section>
-  );
-}
-
-/** Has the form of the switch for light and dark, whose class it takes. */
-function LookSwitch({ look }: { look: Look }) {
-  return (
-    <fieldset aria-label="Look" className="ui-mode-switch">
-      {looks.map((one) => (
-        <label key={one.name}>
-          <input
-            type="radio"
-            name="look"
-            checked={one.name === look.name}
-            onChange={() => putOn(one)}
-          />
-          <span>{titleOf(one)}</span>
-        </label>
-      ))}
-    </fieldset>
   );
 }
 

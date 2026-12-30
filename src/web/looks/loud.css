@@ -37,6 +37,7 @@
   --radius-control: 99px;
   --control: 2.75rem;
   --text-control: 1rem;
+  --icon-line: 2.75;
   --shadow-overlay: 8px 8px 0 var(--border);
   --duration: 90ms;
   --enter: rotate(-3deg) scale(0.9);

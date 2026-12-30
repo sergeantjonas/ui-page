@@ -8,3 +8,8 @@ declare module 'virtual:facts' {
   /** Each with its file as it is. */
   export const looks: { name: string; css: string }[];
 }
+
+declare module 'virtual:icons' {
+  /** The name under which a project imports it, and its drawing. */
+  export const icons: [name: string, path: import('@vyoh/ui/icons').IconPath][];
+}
