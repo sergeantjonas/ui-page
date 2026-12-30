@@ -29,9 +29,8 @@ env:
   FORCE_COLOR: 1
 
 jobs:
-  # The merge rule on main asks for this job by name.
-  verify:
-    if: github.event_name == 'pull_request'
+  # Everything but the page tests and the image.
+  checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -41,10 +40,77 @@ jobs:
           # `verify` compares with the commit before this one.
           fetch-depth: 2
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - run: pnpm verify
+      - run: pnpm verify --part checks
 
-  # The image that is uploaded is the one this job just tested.
-  main:
+  # Apart from `upload`, because a job has the same rights for every event, and a pull
+  # request must not be able to write images.
+  image:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      id: ${{ steps.save.outputs.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # `verify` compares with the commit before this one.
+          fetch-depth: 2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - run: pnpm verify --part image
+      - id: save
+        run: pnpm platform save "$RUNNER_TEMP/image.tar.zst"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}/image.tar.zst
+          compression-level: 0 # it is compressed already
+          if-no-files-found: error
+          overwrite: true # when the job is repeated
+          retention-days: 7 # page tests that failed can be repeated for so long
+
+  # Each has the image that `image` built.
+  page:
+    name: page ${{ matrix.share }}
+    needs: image
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      # One run then shows everything that is wrong.
+      fail-fast: false
+      matrix:
+        share: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # `verify` compares with the commit before this one.
+          fetch-depth: 2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}
+      - run: pnpm platform load "$RUNNER_TEMP/image.tar.zst" "$BUILT"
+        env:
+          BUILT: ${{ needs.image.outputs.id }}
+      - run: pnpm verify --part page:${{ matrix.share }}
+
+  # The merge rule on main asks for this job by name. GitHub takes a job that was
+  # skipped for one that passed, so this one always runs, and asks for each result.
+  verify:
+    needs: [checks, image, page]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - if: needs.checks.result != 'success' || needs.image.result != 'success' || needs.page.result != 'success'
+        run: exit 1
+
+  # Does not wait for the tests, because a large image takes long. So it uploads one
+  # that nothing can deploy yet. The page tests get this same image from here.
+  upload:
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -53,6 +119,7 @@ jobs:
       packages: write
     outputs:
       digest: ${{ steps.push.outputs.digest }}
+      id: ${{ steps.save.outputs.id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,12 +127,83 @@ jobs:
           # `verify` compares with the commit before this one.
           fetch-depth: 2
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - run: pnpm verify
+      - run: pnpm verify --part image
+      - id: save
+        run: pnpm platform save "$RUNNER_TEMP/image.tar.zst"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}/image.tar.zst
+          compression-level: 0 # it is compressed already
+          if-no-files-found: error
+          overwrite: true # when the job is repeated
+          retention-days: 7 # page tests that failed can be repeated for so long
       - run: echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
         env:
           TOKEN: ${{ github.token }}
       - id: push
-        run: pnpm run push
+        run: pnpm run push --unchecked
+
+  uploaded:
+    name: page ${{ matrix.share }}
+    needs: upload
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      # One run then shows everything that is wrong.
+      fail-fast: false
+      matrix:
+        share: [1/4, 2/4, 3/4, 4/4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # `verify` compares with the commit before this one.
+          fetch-depth: 2
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+          path: ${{ runner.temp }}
+      - run: pnpm platform load "$RUNNER_TEMP/image.tar.zst" "$BUILT"
+        env:
+          BUILT: ${{ needs.upload.outputs.id }}
+      - run: pnpm verify --part page:${{ matrix.share }}
+
+  # Once every job passed, the image gets the tag of its commit, which is what a deploy
+  # by hand looks for. It runs only our own package, as the job that deploys does.
+  main:
+    needs: [checks, upload, uploaded]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.tag.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version that main names. npm only downloads it, and installs nothing.
+      # With another folder as its prefix it does not ask for the project's Node.
+      # Of a range it would take the newest version, which nobody merged. The file is
+      # for a project that got the packages from a checkout of their repo.
+      - run: |
+          version=$(node --print 'require("./package.json").devDependencies["@vyoh/platform"]')
+          if [[ ! $version =~ ^([0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z.-]+)?|file:\./[0-9a-z.-]+\.tgz)$ ]]; then
+            echo "package.json has to name one exact version of @vyoh/platform, and not $version."
+            exit 1
+          fi
+          npm pack --loglevel error --prefix "$RUNNER_TEMP" --pack-destination "$RUNNER_TEMP" "@vyoh/platform@$version"
+          tar -xzf "$RUNNER_TEMP"/vyoh-platform-*.tgz -C "$RUNNER_TEMP"
+      - id: tag
+        run: node "$RUNNER_TEMP/package/dist/cli.js" tag
+        env:
+          TOKEN: ${{ github.token }}
+          UPLOADED_DIGEST: ${{ needs.upload.outputs.digest }}
 
   # A job of its own, because every step of a job can get at its secrets, and a
   # deploy that failed can be repeated alone. This one has the key that writes to

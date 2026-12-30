@@ -47,10 +47,12 @@ In a project that uses the contract of another one, `copies` comes after
 
 ## The pipeline
 
-GitHub runs `pnpm verify` on every pull request. After a merge it runs it again
-on `main`, uploads the tested image to `ghcr.io` under the hash of its commit,
-and brings it live at `ui.vyoh.gg`. That last job is skipped until the
-repo has a variable `DEPLOYS` with the value `on`.
+GitHub runs the checks of `pnpm verify` on every pull request, with the page tests
+in four jobs beside each other (`pageParts` in `platform.jsonc`). After a merge it
+runs them again on `main`, and uploads the image to `ghcr.io` meanwhile. The image
+gets the hash of its commit once every job passed, and then goes live at
+`ui.vyoh.gg`. That last job is skipped until the repo has a variable `DEPLOYS` with
+the value `on`.
 
 `pnpm platform launch` sets all of this up. It takes two runs, and says after the
 first one what to do in between.
@@ -68,7 +70,7 @@ how to release the hold.
 
 | Path                  | What                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------- |
-| `platform.jsonc`      | name, address and audience of the project                                                   |
+| `platform.jsonc`      | name, address and audience of the project, and in how many parts its page tests run         |
 | `contract.json`       | what other projects may use, written by a command                                           |
 | `src/server/`         | the server, without an API of its own                                                       |
 | `src/web/parts/`      | an example of each part, which the page also shows as code                                  |
@@ -81,4 +83,4 @@ how to release the hold.
 | `portfolio/`          | what the site with all my apps shows of the shared parts                                    |
 | `scripts/`            | takes the pictures for it, from the built page                                              |
 | `tests/`              | tests of the server and the examples (`*.test.ts`), of the page and the image (`*.spec.ts`) |
-| `.github/`            | the pipeline, the same in every project                                                     |
+| `.github/`            | the pipeline, which `pnpm platform update` writes                                           |
