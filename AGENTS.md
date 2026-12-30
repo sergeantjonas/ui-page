@@ -40,7 +40,8 @@ What is unusual here. The README has the commands and the layout.
 - **A look is a file,** in the package or in `src/web/looks/`, and the page finds it by
   itself. `src/web/build/facts.ts` puts each in the page as it is, turned off. Do not
   import one in `styles.css`: its values would win from every other look. The reasons for
-  the two looks here are in `docs/look.md`.
+  the two looks here are in `docs/look.md`. A new one comes last in the bar until `ORDER`
+  in `facts.ts` has it.
 - **The page writes no colour, font or corner of its own.** Take classes such as `bg-card`
   and `text-muted-foreground`, or the page does not follow the look.
 - **Sizes and contrast are never typed.** The build weighs the parts, and

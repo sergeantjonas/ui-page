@@ -1,4 +1,4 @@
-import { sizes } from 'virtual:facts';
+import { sizes, version } from 'virtual:facts';
 import { Disclosure } from '@vyoh/ui/disclosure';
 import { Messages } from '@vyoh/ui/message';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -65,8 +65,8 @@ export function Page() {
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-16">
             <p className="max-w-prose text-pretty text-muted-foreground">
               <strong className="font-semibold text-foreground">
-                {PARTS.length} parts, together {kB(sizes.script)} of script and {kB(sizes.styles)}{' '}
-                of styles.
+                {PARTS.length} parts in @vyoh/ui {version}, together {kB(sizes.script)} of script
+                and {kB(sizes.styles)} of styles.
               </strong>{' '}
               The size of a part is what it weighs on its own, compressed and without React. In a
               project it adds a little less. Text is the lowest contrast of the words in its example

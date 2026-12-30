@@ -60,6 +60,6 @@
 .ui-message {
   border-width: 2px;
 }
-.ui-input:is(textarea, [type="file"]) {
+.ui-input[type="file"] {
   border-radius: var(--radius);
 }

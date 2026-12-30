@@ -5,8 +5,12 @@ on it uses only the tokens of `@vyoh/ui`. It starts with the look of the platfor
 pages, whose answers are in `packages/ui/looks/platform.md` of
 `github.com/sergeantjonas/platform`.
 
-Two looks are made for this page, to show how far a file of values can go. No project uses
-them. They have to pass the same check as a real one.
+Most looks come from `@vyoh/ui`. They have only values and fonts, and a project can start
+with any of them but Platform. Their answers are in `packages/ui/looks/` too. Neutral has
+none, because it is there to be changed.
+
+Two are made for this page, to show how far a look can go with rules of its own. No
+project uses them. They have to pass the same check as a real one.
 
 ## Newspaper, in `src/web/looks/newspaper.css`
 
