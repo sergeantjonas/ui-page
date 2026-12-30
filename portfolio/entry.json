@@ -7,13 +7,13 @@
   "code": "https://github.com/sergeantjonas/platform/tree/main/packages/ui",
   "room": {
     "order": 3,
-    "ground": "#ffe354",
-    "text": "#141414",
+    "ground": "#0c4a58",
+    "text": "#eafcff",
     "open": "https://ui.vyoh.gg",
     "note": null,
     "pictures": {
-      "laptop": "The page of the parts in a loud look: yellow, with thick letters and round corners around a table of orders.",
-      "phone": "The same page on a phone, in the look of a newspaper: white, with thin lines and letters of a book."
+      "laptop": "The page of the parts in a look like the sea at night: deep blue-green, with headings in letters of a book and round corners around a table of orders.",
+      "phone": "The same page on a phone, in a look for the night: dark purple, square, with letters that are all equally wide."
     }
   }
 }
